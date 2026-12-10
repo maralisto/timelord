@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+# Persönliche Zeit- und Abwesenheitsdaten bleiben lokal
+data/
+import_data/
+*.log
+.DS_Store

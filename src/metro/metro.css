@@ -1,0 +1,1747 @@
+/*
+ * TimeLord Metro – die dritte Version: Schwarz, Schrift statt Rahmen. Große, dünne Kleinbuchstaben,
+ * die am Fensterrand abgeschnitten sein dürfen, Kacheln in der Akzentfarbe und Seiten, die sich wie
+ * eine Drehtür um die linke Fensterkante drehen. Gilt nur unter :root[data-design='metro'];
+ * das klassische Design in styles.css bleibt unberührt.
+ *
+ * Schichten (innerhalb von .mx-app): Laufschrift < Seite < Menü < Dialog < Intro.
+ */
+
+/* ------------------------------------------------------------ Bewegungen */
+
+@keyframes mx-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Drehtür: Die Teile hängen an der linken Fensterkante und schwingen herein bzw. hinaus. */
+@keyframes mx-turn-in {
+  from {
+    opacity: 0;
+    transform: perspective(3000px) rotateY(-38deg);
+  }
+  to {
+    transform: perspective(3000px) rotateY(0deg);
+  }
+}
+
+@keyframes mx-turn-in-back {
+  from {
+    opacity: 0;
+    transform: perspective(3000px) rotateY(30deg);
+  }
+  to {
+    transform: perspective(3000px) rotateY(0deg);
+  }
+}
+
+@keyframes mx-turn-out {
+  from {
+    transform: perspective(3000px) rotateY(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(3000px) rotateY(30deg);
+  }
+}
+
+@keyframes mx-turn-out-back {
+  from {
+    transform: perspective(3000px) rotateY(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(3000px) rotateY(-38deg);
+  }
+}
+
+@keyframes mx-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--mx-slide, 90px));
+  }
+}
+
+@keyframes mx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes mx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mx-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Dialog: klappt von der oberen Fensterkante herunter. */
+@keyframes mx-swivel-in {
+  from {
+    opacity: 0;
+    transform: perspective(1600px) rotateX(-58deg);
+  }
+  to {
+    transform: perspective(1600px) rotateX(0deg);
+  }
+}
+
+@keyframes mx-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Ein Punkt schießt herein, bummelt durch die Mitte und schießt wieder hinaus. */
+@keyframes mx-dot {
+  0% {
+    left: -3%;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  36% {
+    left: 43%;
+    animation-timing-function: linear;
+  }
+  64% {
+    left: 57%;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.3);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    left: 103%;
+    opacity: 0;
+  }
+}
+
+@keyframes mx-intro-out {
+  to {
+    opacity: 0;
+    transform: perspective(3000px) rotateY(55deg);
+  }
+}
+
+/* ------------------------------------------------------------ Design */
+
+:root[data-design='metro'] {
+  /* Magenta für Schrift und Markierungen auf Schwarz; die Füllfarbe ist dunkler und trägt weiße Schrift. */
+  --mx-accent: #ec008c;
+  --mx-accent-fill: #d80073;
+  --mx-orange: #f58220;
+  --mx-green: #008a00;
+  --mx-red: #e51400;
+  --mx-amber: #f0a30a;
+  --mx-chrome: #1f1f1f;
+  --mx-dim: #6e6e6e;
+  --mx-subtle: #9a9a9a;
+  /* Farbe der Fläche, auf der ein Element liegt (für Lücken und Aussparungen). */
+  --mx-back: #000;
+  --mx-side: 300px;
+  --mx-gutter: 56px;
+  /* Abstand des Seiteninhalts von der linken Fensterkante: dort hängt die Drehtür. */
+  --mx-hinge: calc(var(--mx-side) + var(--mx-gutter));
+  --mx-font: 'Segoe UI', 'Segoe WP', Selawik, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Bremst hart ab und läuft lange aus. */
+  --mx-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+
+  /* Die Variablen des klassischen Designs, damit nichts in dessen Farben durchscheint. */
+  --bg: #000;
+  --surface: #000;
+  --surface-2: var(--mx-chrome);
+  --text: #fff;
+  --muted: var(--mx-subtle);
+  --border: #2e2e2e;
+  --primary: var(--mx-accent);
+  --primary-hover: #ff3da9;
+  --primary-soft: #2b2b2b;
+  --on-primary: #fff;
+  --pos: #5fd35f;
+  --neg: #ff5a44;
+  --warn-bg: var(--mx-amber);
+  --warn-text: var(--mx-amber);
+  color-scheme: dark;
+
+  body {
+    background: #000;
+    color: #fff;
+    font: 15px/1.5 var(--mx-font);
+  }
+
+  ::selection {
+    background: var(--mx-accent-fill);
+    color: #fff;
+  }
+
+  :is(.btn, .icon-btn, .chip, .swatch, .mx-switch button, a, summary, .check input):focus-visible {
+    outline: 2px solid var(--mx-accent);
+    outline-offset: 3px;
+  }
+
+  a {
+    color: var(--mx-accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  code {
+    padding: 1px 6px;
+    border: 0;
+    border-radius: 0;
+    background: var(--mx-chrome);
+    font-family: Consolas, Menlo, monospace;
+  }
+
+  .boot {
+    place-content: center start;
+    padding: 0 9vw;
+    color: #fff;
+    font: 200 clamp(2.4rem, 6vw, 4rem) / 1.1 var(--mx-font);
+    letter-spacing: -0.03em;
+    text-align: left;
+    text-transform: lowercase;
+
+    h1 {
+      margin-bottom: 14px;
+      font: inherit;
+    }
+
+    p {
+      color: var(--mx-subtle);
+      font: 400 1rem / 1.5 var(--mx-font);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+
+  /* ---------------------------------------------------------- Bühne */
+
+  .mx-app {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: var(--mx-side) minmax(0, 1fr);
+    min-height: 100%;
+    /* Was beim Hereindrehen über den rechten Rand ragt, soll keinen Rollbalken auslösen. */
+    overflow-x: clip;
+  }
+
+  /*
+   * Laufschrift: die Namen aller Bereiche, riesig und am oberen Rand angeschnitten. Der gewählte
+   * steht vorne, die nächsten laufen rechts aus dem Fenster.
+   */
+  .mx-twist {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--mx-hinge);
+    z-index: -1;
+    height: 0.6em;
+    overflow: hidden;
+    color: #1a1a1a;
+    font: 700 clamp(7.5rem, 14vw, 13.5rem) / 1 var(--mx-font);
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .mx-twist-strip {
+    --mx-slide: 45vw;
+
+    position: absolute;
+    top: -0.34em;
+    left: -0.05em;
+    display: flex;
+    gap: 0.28em;
+    white-space: nowrap;
+    translate: var(--x) 0;
+    transition: translate 0.8s var(--mx-ease);
+    animation: mx-slide-in 1.1s var(--mx-ease) backwards;
+    animation-delay: var(--mx-enter);
+
+    span {
+      transition: color 0.5s;
+    }
+
+    .current {
+      color: #2e2e2e;
+    }
+  }
+
+  /* ---------------------------------------------------------- Menü */
+
+  .mx-side {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 30px 12px 24px 34px;
+  }
+
+  /* Kachel im Verlauf von Magenta nach Orange. */
+  .mx-brand {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 34px;
+    background: linear-gradient(135deg, var(--mx-accent), var(--mx-orange));
+    transform-origin: -34px 50%;
+    transition: scale 0.12s;
+    animation: mx-turn-in 0.55s var(--mx-ease) backwards;
+    animation-delay: var(--mx-enter);
+
+    &:active {
+      scale: 0.94;
+    }
+  }
+
+  .mx-clock {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    circle {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.2;
+    }
+
+    line {
+      stroke: #fff;
+      stroke-width: 2.2;
+      transform-box: view-box;
+      transform-origin: 24px 24px;
+    }
+  }
+
+  .mx-clock-hour {
+    animation: mx-spin 43200s linear infinite;
+  }
+
+  .mx-clock-minute {
+    animation: mx-spin 3600s linear infinite;
+  }
+
+  /* Der gewählte Punkt ist weiß, alle anderen treten zurück. */
+  .mx-menu {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-height: 0;
+
+    a {
+      color: var(--mx-dim);
+      font: 300 2.45rem / 1.2 var(--mx-font);
+      letter-spacing: -0.025em;
+      text-decoration: none;
+      text-transform: lowercase;
+      white-space: nowrap;
+      transform-origin: -34px 50%;
+      transition:
+        color 0.18s,
+        scale 0.12s;
+      animation: mx-turn-in 0.55s var(--mx-ease) backwards;
+      animation-delay: calc(var(--mx-enter) + 50ms + var(--i) * 45ms);
+
+      &:hover,
+      &.active {
+        color: #fff;
+        text-decoration: none;
+      }
+
+      /* Gibt beim Drücken nach. */
+      &:active {
+        scale: 0.96;
+      }
+    }
+  }
+
+  .mx-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    animation: mx-rise 0.6s var(--mx-ease) backwards;
+    animation-delay: calc(var(--mx-enter) + 420ms);
+  }
+
+  .mx-now {
+    display: flex;
+    flex-direction: column;
+    text-transform: lowercase;
+  }
+
+  .mx-now-time {
+    margin: 0 0 4px -0.04em;
+    font: 200 3.7rem / 1 var(--mx-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .mx-now-day {
+    font: 300 1.4rem / 1.2 var(--mx-font);
+  }
+
+  .mx-now-date {
+    color: var(--mx-subtle);
+    font-size: 0.95rem;
+  }
+
+  .mx-save {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mx-subtle);
+    font-size: 0.85rem;
+    text-transform: lowercase;
+
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #2fb52f;
+    }
+  }
+
+  .mx-save-saving::before {
+    background: var(--mx-orange);
+    animation: mx-blink 0.6s steps(1) infinite;
+  }
+
+  .mx-save-error,
+  .mx-save-conflict {
+    color: var(--neg);
+
+    &::before {
+      background: var(--mx-red);
+    }
+  }
+
+  .mx-switch {
+    display: flex;
+    gap: 12px;
+    color: var(--mx-dim);
+    font-size: 0.85rem;
+    text-transform: lowercase;
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--mx-subtle);
+      font: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- Seite */
+
+  .mx-main {
+    position: relative;
+    max-width: 1300px;
+    margin: 0;
+    padding: 104px 48px 80px var(--mx-gutter);
+  }
+
+  .mx-loading {
+    width: min(420px, 100%);
+    color: #fff;
+    font: 200 2.6rem / 1.2 var(--mx-font);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+
+    .mx-dots {
+      margin-top: 14px;
+    }
+  }
+
+  .mx-dots {
+    position: relative;
+    display: block;
+    height: 5px;
+    overflow: hidden;
+
+    i {
+      position: absolute;
+      top: 0;
+      left: -3%;
+      width: 5px;
+      height: 5px;
+      background: var(--mx-accent);
+      opacity: 0;
+      animation: mx-dot 2.7s infinite;
+    }
+
+    i:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    i:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+
+    i:nth-child(4) {
+      animation-delay: 0.42s;
+    }
+
+    i:nth-child(5) {
+      animation-delay: 0.56s;
+    }
+  }
+
+  .mx-page {
+    transform-origin: calc(-1 * var(--mx-hinge)) 45vh;
+
+    &.leaving {
+      pointer-events: none;
+      animation: mx-turn-out 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    &.leaving.back {
+      animation-name: mx-turn-out-back;
+    }
+  }
+
+  /* Reihenfolge, in der die Teile einer Seite hereindrehen. */
+  .mx-page > :nth-child(2) {
+    --mx-n: 1;
+  }
+
+  .mx-page > :nth-child(3) {
+    --mx-n: 2;
+  }
+
+  .mx-page > :nth-child(4) {
+    --mx-n: 3;
+  }
+
+  .mx-page > :nth-child(5) {
+    --mx-n: 4;
+  }
+
+  .mx-page > :nth-child(6) {
+    --mx-n: 5;
+  }
+
+  .mx-page > :nth-child(n + 7) {
+    --mx-n: 6;
+  }
+
+  .stats > :nth-child(2) {
+    --mx-t: 1;
+  }
+
+  .stats > :nth-child(3) {
+    --mx-t: 2;
+  }
+
+  .stats > :nth-child(4) {
+    --mx-t: 3;
+  }
+
+  .stats > :nth-child(n + 5) {
+    --mx-t: 4;
+  }
+
+  /* Dialoge liegen ebenfalls in der Seite, gehören aber nicht zur Drehtür. */
+  .mx-page > :not(.backdrop) {
+    transform-origin: calc(-1 * var(--mx-hinge)) 50%;
+    animation: mx-turn-in 0.55s var(--mx-ease) backwards;
+    animation-delay: calc(var(--mx-enter) + var(--mx-n, 0) * 60ms);
+  }
+
+  /* Die Kacheln drehen einzeln herein, nicht als Block. */
+  .mx-page > .stats {
+    animation: none;
+  }
+
+  .mx-page.back > :not(.backdrop, .stats),
+  .mx-page.back .stat {
+    animation-name: mx-turn-in-back;
+  }
+
+  /* Kleiner Name der App über dem großen Titel der Seite. */
+  .page-head {
+    align-items: flex-start;
+    gap: 18px 32px;
+    margin-bottom: 36px;
+
+    /* Ein langer Untertitel bricht um, statt die Aktionen in die nächste Zeile zu schieben. */
+    > div:first-child {
+      flex: 1 1 300px;
+      min-width: 0;
+    }
+
+    > div:first-child::before {
+      content: 'TimeLord';
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin-left: -0.05em;
+      font: 200 clamp(2.9rem, 5.4vw, 4.5rem) / 1.08 var(--mx-font);
+      letter-spacing: -0.035em;
+      text-transform: lowercase;
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 1rem;
+      text-wrap: balance;
+    }
+  }
+
+  h2 {
+    font: 200 2.4rem / 1.1 var(--mx-font);
+    letter-spacing: -0.025em;
+    text-transform: lowercase;
+  }
+
+  /* ---------------------------------------------------------- Bereiche */
+
+  /* Keine Karten: Der Inhalt steht frei auf Schwarz, gegliedert durch Überschriften und Abstand. */
+  .card {
+    margin-bottom: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    h3 {
+      margin: 0 0 14px -0.03em;
+      font: 300 1.75rem / 1.15 var(--mx-font);
+      letter-spacing: -0.015em;
+      text-transform: lowercase;
+    }
+  }
+
+  .columns,
+  .report-layout {
+    gap: 44px;
+  }
+
+  .stack .card:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---------------------------------------------------------- Kacheln */
+
+  .stats {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 44px;
+  }
+
+  /* Wert groß oben, Name der Kachel klein unten links. */
+  .stat {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-height: 152px;
+    margin: 0;
+    padding: 12px 16px 11px;
+    background: var(--mx-accent-fill);
+    color: #fff;
+    transform-origin: -360px 50%;
+    animation: mx-turn-in 0.55s var(--mx-ease) backwards;
+    animation-delay: calc(var(--mx-enter) + 60ms + var(--mx-t, 0) * 55ms);
+
+    /* Die Farbe der Kachel trägt die Aussage: Minus rot, Plus und erreichtes Soll grün. */
+    &:has(.tone-neg) {
+      background: var(--mx-red);
+    }
+
+    &:has(.tone-pos, .progress-bar.done) {
+      background: var(--mx-green);
+    }
+  }
+
+  .stat-value {
+    order: 1;
+    margin: 0 0 6px -0.03em;
+    color: #fff;
+    /* Die Schrift richtet sich nach der Breite der Kachel, damit der Wert in eine Zeile passt. */
+    font: 200 clamp(1.9rem, 22cqw, 2.6rem) / 1.08 var(--mx-font);
+    letter-spacing: -0.03em;
+    white-space: normal;
+  }
+
+  .stat-of {
+    display: inline-block;
+    color: rgb(255 255 255 / 82%);
+    font-size: 0.4em;
+    font-weight: 300;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .stat-sub {
+    order: 2;
+    color: rgb(255 255 255 / 90%);
+    font-size: 0.86rem;
+  }
+
+  .stat-label {
+    order: 3;
+    margin-top: auto;
+    padding-top: 12px;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: lowercase;
+  }
+
+  .progress {
+    height: 4px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 0;
+    background: rgb(255 255 255 / 32%);
+  }
+
+  .progress-bar,
+  .progress-bar.done {
+    border-radius: 0;
+    background: #fff;
+    transform-origin: 0 50%;
+    animation: mx-grow 0.9s var(--mx-ease) backwards;
+    animation-delay: calc(var(--mx-enter) + 420ms);
+  }
+
+  /* ---------------------------------------------------------- Zeiterfassung */
+
+  .toolbar {
+    gap: 14px 28px;
+    margin-bottom: 32px;
+
+    .check {
+      margin: 0;
+    }
+  }
+
+  .month-nav {
+    gap: 10px;
+  }
+
+  .month-nav-label {
+    --mx-slide: 40px;
+
+    display: inline-block;
+    min-width: 220px;
+    font: 300 1.75rem / 1.15 var(--mx-font);
+    letter-spacing: -0.015em;
+    text-transform: lowercase;
+    animation: mx-slide-in 0.45s var(--mx-ease);
+  }
+
+  .week {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .week-head {
+    align-items: baseline;
+    gap: 16px;
+    padding: 0 0 8px;
+    border: 0;
+    background: none;
+
+    strong {
+      font: 300 1.75rem / 1.15 var(--mx-font);
+      letter-spacing: -0.015em;
+      text-transform: lowercase;
+    }
+
+    .muted {
+      font-size: 1rem;
+    }
+  }
+
+  /* Zeilen ohne Trennlinien; die Zeile unter dem Zeiger hebt sich leicht ab. */
+  .day {
+    grid-template-columns: 70px minmax(0, 1fr) auto 34px;
+    gap: 16px;
+    margin: 0 -12px;
+    padding: 12px;
+    border: 0;
+    transition: background 0.12s;
+
+    &:hover {
+      background: #141414;
+    }
+  }
+
+  /* Heute: in der Akzentfarbe, wie das gerade laufende Stück in einer Liste. */
+  .day-today {
+    background: none;
+    box-shadow: none;
+
+    .day-date strong,
+    .day-date span {
+      color: var(--mx-accent);
+    }
+  }
+
+  .day-date {
+    line-height: 1.15;
+
+    strong {
+      font: 300 1.75rem / 1 var(--mx-font);
+      letter-spacing: -0.02em;
+      text-transform: lowercase;
+    }
+
+    span {
+      margin-top: 3px;
+    }
+  }
+
+  .day-body {
+    container-type: inline-size;
+    min-height: 34px;
+  }
+
+  .entry {
+    grid-template-columns: 104px minmax(90px, 200px) minmax(0, 1fr) 52px 68px;
+    font-size: 0.95rem;
+  }
+
+  /* Ob die Anmerkung Platz hat, entscheidet hier die Breite der Zeile, nicht die des Fensters. */
+  .entry-note {
+    display: block;
+  }
+
+  @container (max-width: 480px) {
+    .entry {
+      grid-template-columns: 104px minmax(0, 1fr) 52px 68px;
+    }
+
+    .entry-note {
+      display: none;
+    }
+  }
+
+  @container (max-width: 340px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr) auto 68px;
+      row-gap: 2px;
+    }
+
+    .entry-time {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .entry-dur,
+  .day-sum strong {
+    font: 300 1.3rem / 1.2 var(--mx-font);
+  }
+
+  .day-sum {
+    padding-top: 3px;
+  }
+
+  /* Projektfarbe als kleines Quadrat. */
+  .dot {
+    border-radius: 0;
+  }
+
+  /* ---------------------------------------------------------- Buttons */
+
+  /* Weißer Rahmen auf Schwarz; beim Drücken füllt sich der Button und gibt etwas nach. */
+  .btn {
+    padding: 7px 18px;
+    border: 2px solid #fff;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 0.95rem;
+    text-transform: lowercase;
+    transition:
+      background 0.12s,
+      color 0.12s,
+      scale 0.12s;
+
+    &:hover:not(:disabled) {
+      background: rgb(255 255 255 / 16%);
+    }
+
+    &:active:not(:disabled) {
+      background: #fff;
+      color: #000;
+      scale: 0.97;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  .btn-primary {
+    border-color: var(--mx-accent-fill);
+    background: var(--mx-accent-fill);
+
+    &:hover:not(:disabled) {
+      border-color: var(--mx-accent);
+      background: var(--mx-accent);
+    }
+
+    &:active:not(:disabled) {
+      border-color: #fff;
+    }
+  }
+
+  .btn-sm {
+    padding: 3px 12px;
+    font-size: 0.86rem;
+  }
+
+  /* Aktionen der Seite: Symbol im Kreis, darunter klein die Beschriftung. */
+  .page-actions {
+    flex: none;
+    gap: 6px 22px;
+    margin-left: auto;
+    padding-top: 12px;
+
+    .btn {
+      flex-direction: column;
+      gap: 6px;
+      width: 84px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 400;
+      line-height: 1.2;
+      text-align: center;
+
+      svg {
+        box-sizing: content-box;
+        width: 20px;
+        height: 20px;
+        padding: 10px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        transition:
+          background 0.12s,
+          border-color 0.12s,
+          color 0.12s;
+      }
+
+      &:hover:not(:disabled) {
+        background: none;
+
+        svg {
+          background: #fff;
+          color: #000;
+        }
+      }
+
+      &:active:not(:disabled) {
+        background: none;
+        color: #fff;
+        scale: 0.93;
+      }
+    }
+
+    .btn-primary svg {
+      border-color: var(--mx-accent-fill);
+      background: var(--mx-accent-fill);
+    }
+
+    .btn-primary:hover:not(:disabled) svg {
+      border-color: #fff;
+      color: var(--mx-accent-fill);
+    }
+  }
+
+  /* Runde Symbol-Buttons; der Ring zeigt sich in Listen erst unter dem Zeiger. */
+  .icon-btn {
+    --mx-ring: transparent;
+
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--mx-ring);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    transition:
+      background 0.12s,
+      border-color 0.12s,
+      color 0.12s,
+      scale 0.12s;
+
+    &:hover {
+      --mx-ring: #fff;
+
+      background: #fff;
+      color: #000;
+    }
+
+    &.danger:hover {
+      --mx-ring: var(--mx-red);
+
+      background: var(--mx-red);
+      color: #fff;
+    }
+
+    &:active {
+      scale: 0.9;
+    }
+  }
+
+  .icon-btn.add,
+  .month-nav .icon-btn,
+  .modal-head .icon-btn {
+    --mx-ring: #fff;
+
+    border: 2px solid var(--mx-ring);
+    background: transparent;
+    color: #fff;
+
+    &:hover {
+      background: #fff;
+      color: #000;
+    }
+  }
+
+  .month-nav .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .entry-actions {
+    opacity: 0.6;
+  }
+
+  /* ---------------------------------------------------------- Badges & Hinweise */
+
+  .badge {
+    padding: 2px 9px 3px;
+    border-radius: 0;
+  }
+
+  .badge-feiertag {
+    background: var(--mx-amber);
+    color: #000;
+  }
+
+  .badge-urlaub {
+    background: var(--mx-green);
+    color: #fff;
+  }
+
+  .badge-krank {
+    background: var(--mx-red);
+    color: #fff;
+  }
+
+  .badge-pflege {
+    background: #a200ff;
+    color: #fff;
+  }
+
+  .badge-dienstverhinderung {
+    background: #1ba1e2;
+    color: #000;
+  }
+
+  .badge-zeitausgleich,
+  .badge-muted {
+    background: #3d3d3d;
+    color: #e2e2e2;
+  }
+
+  .notice {
+    margin-bottom: 32px;
+    padding: 12px 18px;
+    border: 0;
+    border-left: 4px solid var(--mx-accent);
+    border-radius: 0;
+    background: var(--mx-chrome);
+    font-size: 0.95rem;
+  }
+
+  .notice-warn {
+    border-left: 0;
+    background: var(--mx-amber);
+    color: #000;
+
+    .btn {
+      flex: none;
+      border-color: #000;
+      color: #000;
+
+      &:hover:not(:disabled) {
+        background: rgb(0 0 0 / 14%);
+      }
+
+      &:active:not(:disabled) {
+        background: #000;
+        color: #fff;
+      }
+    }
+  }
+
+  .link {
+    font-size: 0.95rem;
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+
+  /* Zweizeilige Einträge: Titel groß und dünn, darunter klein die Einzelheiten. */
+  .plain-list li {
+    gap: 14px;
+    padding: 8px 0;
+    border: 0;
+    line-height: 1.3;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    strong {
+      font: 300 1.3rem / 1.25 var(--mx-font);
+    }
+  }
+
+  /* ---------------------------------------------------------- Formulare */
+
+  /* Helle Felder auf Schwarz; mit dem Zeiger darin weiß mit Rahmen in der Akzentfarbe. */
+  input[type='text'],
+  input[type='date'],
+  input[type='time'],
+  input[type='number'],
+  select {
+    height: 40px;
+    padding: 0 10px;
+    border: 2px solid transparent;
+    border-radius: 0;
+    background: #cdcdcd;
+    color: #000;
+    color-scheme: light;
+
+    &:focus {
+      border-color: var(--mx-accent);
+      background: #fff;
+      outline: 0;
+    }
+  }
+
+  input::placeholder {
+    color: #6e6e6e;
+  }
+
+  input.invalid {
+    border-color: var(--mx-red);
+    background: #ffd9d2;
+  }
+
+  .field-label {
+    color: var(--mx-subtle);
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  .field-hint {
+    font-size: 0.82rem;
+  }
+
+  /* Schalter statt Kästchen: Rahmen, Füllung in der Akzentfarbe, Griff am Ende. */
+  .check {
+    gap: 12px;
+
+    input {
+      --mx-track: transparent;
+
+      flex: none;
+      width: 50px;
+      height: 22px;
+      margin: 0;
+      border: 2px solid #fff;
+      border-radius: 0;
+      background-image:
+        linear-gradient(#fff, #fff), linear-gradient(var(--mx-back), var(--mx-back)),
+        linear-gradient(var(--mx-track), var(--mx-track));
+      background-origin: border-box, border-box, padding-box;
+      background-clip: border-box, border-box, padding-box;
+      background-position:
+        0 0,
+        0 0,
+        center;
+      background-repeat: no-repeat;
+      background-size:
+        12px 100%,
+        16px 100%,
+        calc(100% - 4px) calc(100% - 4px);
+      cursor: pointer;
+      appearance: none;
+      transition: background-position 0.2s var(--mx-ease);
+
+      &:checked {
+        --mx-track: var(--mx-accent-fill);
+
+        background-position:
+          100% 0,
+          100% 0,
+          center;
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+
+  .check.disabled {
+    color: var(--mx-dim);
+  }
+
+  /* Auswahlliste: nur Schrift. Die gewählte Zeile steht in der Akzentfarbe, davor ein Quadrat. */
+  .choice-list {
+    gap: 4px;
+  }
+
+  .choice {
+    position: relative;
+    gap: 0;
+    padding: 7px 0 7px 24px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    transform-origin: 0 50%;
+    transition: scale 0.12s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 17px;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      background: #3d3d3d;
+      transition: background 0.15s;
+    }
+
+    &:hover::before {
+      background: var(--mx-subtle);
+    }
+
+    &.selected {
+      background: none;
+
+      &::before {
+        background: var(--mx-accent);
+      }
+
+      strong {
+        color: var(--mx-accent);
+      }
+    }
+
+    &:active {
+      scale: 0.98;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--mx-accent);
+      outline-offset: 2px;
+    }
+
+    /* Das Auswahlfeld bleibt bedienbar, ist aber nicht zu sehen. */
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+    }
+
+    strong {
+      font: 300 1.3rem / 1.3 var(--mx-font);
+      transition: color 0.15s;
+    }
+  }
+
+  .chips {
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 4px 13px 5px;
+    border: 2px solid #5a5a5a;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    text-transform: lowercase;
+    transition:
+      background 0.12s,
+      border-color 0.12s;
+
+    &:hover {
+      border-color: #fff;
+    }
+
+    &.selected {
+      border-color: var(--mx-accent-fill);
+      background: var(--mx-accent-fill);
+      color: #fff;
+    }
+  }
+
+  /* Farbwahl als Reihe kleiner Kacheln. */
+  .swatches {
+    gap: 8px;
+    padding: 5px;
+  }
+
+  .swatch {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 0;
+    transition: scale 0.12s;
+
+    &:hover {
+      scale: 1.08;
+    }
+
+    &.selected {
+      box-shadow:
+        0 0 0 2px var(--mx-back),
+        0 0 0 5px #fff;
+    }
+  }
+
+  .weekplan {
+    label {
+      color: var(--mx-dim);
+      font-size: 0.95rem;
+      font-weight: 400;
+      text-transform: lowercase;
+    }
+
+    label.active {
+      color: #fff;
+    }
+
+    label.active input:not(:focus, .invalid) {
+      border-color: var(--mx-accent-fill);
+      background: var(--mx-accent-fill);
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+
+  .preview {
+    padding: 12px 16px;
+    border-left: 4px solid var(--mx-accent);
+    border-radius: 0;
+    background: #2e2e2e;
+  }
+
+  /* ---------------------------------------------------------- Dialog */
+
+  /* Ein Blatt über die ganze Fensterbreite, das an der oberen Kante hängt. */
+  .backdrop {
+    z-index: 60;
+    place-items: start stretch;
+    padding: 0;
+    background: rgb(0 0 0 / 72%);
+    animation: mx-fade 0.15s both;
+  }
+
+  .modal {
+    --mx-back: var(--mx-chrome);
+
+    width: 100%;
+    padding: 30px 28px 28px var(--mx-hinge);
+    border: 0;
+    border-radius: 0;
+    background: var(--mx-chrome);
+    box-shadow: none;
+    transform-origin: 50% 0;
+    animation: mx-swivel-in 0.36s var(--mx-ease) backwards;
+
+    /* Der Inhalt steht in einer Flucht mit dem Inhalt der Seite. */
+    > * {
+      max-width: 660px;
+    }
+  }
+
+  .modal-head {
+    align-items: flex-start;
+    gap: 16px;
+    padding: 0;
+
+    h2 {
+      margin-left: -0.04em;
+    }
+
+    .icon-btn {
+      flex: none;
+      margin-top: 4px;
+    }
+  }
+
+  .modal-body {
+    padding: 22px 0 4px;
+  }
+
+  /* Buttons links, gleich breit; die Zusatzangabe steht rechts. */
+  .modal-foot {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 0 0;
+
+    .btn {
+      justify-content: center;
+      min-width: 150px;
+    }
+  }
+
+  .modal-info {
+    order: 9;
+    margin: 0 0 0 auto;
+
+    strong {
+      font: 300 1.3rem / 1.2 var(--mx-font);
+    }
+  }
+
+  /* ---------------------------------------------------------- Tabellen */
+
+  .table-wrap {
+    margin: 0 -12px 12px;
+  }
+
+  table {
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 9px 12px;
+    border: 0;
+  }
+
+  th {
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: lowercase;
+  }
+
+  tbody td {
+    transition: background 0.12s;
+  }
+
+  tbody tr:hover td {
+    background: #141414;
+  }
+
+  tfoot td {
+    border-top: 2px solid #fff;
+    font-weight: 600;
+  }
+
+  .row-muted td {
+    color: var(--mx-dim);
+  }
+
+  /* Aufklappbarer Bereich: Überschrift mit Plus bzw. Minus im Kreis. */
+  .rules {
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: fit-content;
+      font: 300 1.75rem / 1.15 var(--mx-font);
+      letter-spacing: -0.015em;
+      list-style: none;
+      text-transform: lowercase;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: '+';
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        font: 400 1.25rem / 1 var(--mx-font);
+        letter-spacing: 0;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      &:hover::before {
+        background: #fff;
+        color: #000;
+      }
+    }
+
+    &[open] summary::before {
+      content: '–';
+    }
+
+    ul {
+      margin-top: 16px;
+      list-style: square;
+    }
+
+    li::marker {
+      color: var(--mx-accent);
+    }
+  }
+
+  /* ---------------------------------------------------------- Berichte */
+
+  .report-preview {
+    height: calc(100vh - 300px);
+  }
+
+  /* ---------------------------------------------------------- Intro */
+
+  /* Der Name fährt groß herein, dahinter langsamer die Bereiche; dann dreht sich das Bild weg. */
+  .mx-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 0 8vh 9vw;
+    overflow: hidden;
+    background: #000;
+    transform-origin: 0 50%;
+    animation: mx-intro-out 0.45s cubic-bezier(0.5, 0, 0.9, 0.4) 1.1s forwards;
+
+    .mx-dots {
+      width: min(440px, 70vw);
+      margin-top: 34px;
+    }
+  }
+
+  .mx-intro-title {
+    --mx-slide: 34vw;
+
+    margin-left: -0.05em;
+    font: 200 clamp(4.5rem, 14vw, 11.5rem) / 1 var(--mx-font);
+    letter-spacing: -0.045em;
+    text-transform: lowercase;
+    animation: mx-slide-in 0.9s var(--mx-ease) backwards;
+  }
+
+  .mx-intro-pivot {
+    --mx-slide: 70vw;
+
+    display: flex;
+    gap: 0.7em;
+    margin-top: 10px;
+    color: var(--mx-dim);
+    font: 300 clamp(1.5rem, 3.4vw, 2.7rem) / 1.2 var(--mx-font);
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+    white-space: nowrap;
+    animation: mx-slide-in 1.15s var(--mx-ease) 0.08s backwards;
+
+    span:first-child {
+      color: #fff;
+    }
+  }
+
+  /* ---------------------------------------------------------- Mittlere Fenster */
+
+  @media (max-width: 1399px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Drei Felder nebeneinander wären hier so schmal, dass ihre Beschriftungen umbrechen. */
+    .form-grid.three {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 44px;
+      align-items: start;
+
+      .card {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- Niedrige Fenster */
+
+  @media (max-height: 780px) and (min-width: 961px) {
+    .mx-side {
+      padding-top: 20px;
+      padding-bottom: 16px;
+    }
+
+    .mx-brand {
+      width: 46px;
+      height: 46px;
+      margin-bottom: 20px;
+    }
+
+    .mx-menu a {
+      font-size: 2rem;
+    }
+
+    .mx-foot {
+      gap: 8px;
+    }
+
+    .mx-now-time {
+      font-size: 2.8rem;
+    }
+
+    .mx-now-day {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* ---------------------------------------------------------- Schmale Fenster */
+
+  @media (max-width: 960px) {
+    --mx-gutter: 18px;
+    --mx-hinge: var(--mx-gutter);
+
+    .mx-app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Das Menü wandert als waagrechte Leiste nach oben; sie läuft rechts aus dem Fenster. */
+    .mx-side {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+      height: auto;
+      padding: 16px 0 4px 18px;
+    }
+
+    .mx-brand {
+      width: 42px;
+      height: 42px;
+      margin: 0;
+    }
+
+    .mx-menu {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 24px;
+      padding-right: 60vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      a {
+        flex: none;
+        font-size: 2.1rem;
+      }
+    }
+
+    .mx-foot,
+    .mx-twist {
+      display: none;
+    }
+
+    .mx-main {
+      padding: 22px 18px 60px;
+    }
+
+    .modal {
+      padding: 22px 18px 22px;
+    }
+
+    .report-preview {
+      height: calc(100vh - 150px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .page-actions {
+      margin-left: 0;
+    }
+
+    .day {
+      grid-template-columns: 54px minmax(0, 1fr) 34px;
+    }
+
+    .month-nav-label {
+      min-width: 0;
+      font-size: 1.4rem;
+    }
+
+    .modal-foot .btn {
+      min-width: 0;
+    }
+  }
+
+  /* ---------------------------------------------------------- Weniger Bewegung */
+
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.mx-clock-hour, .mx-clock-minute),
+    *::before,
+    *::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001s !important;
+    }
+
+    .mx-intro,
+    .mx-dots {
+      display: none;
+    }
+
+    .mx-page.leaving {
+      animation: none;
+    }
+  }
+}

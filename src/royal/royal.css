@@ -1,0 +1,2241 @@
+/*
+ * TimeLord Royal – die zweite Version: Rot, Schwarz und Weiß, schräg geschnittene Flächen,
+ * Schnipsel-Schrift und viel Bewegung. Gilt nur unter :root[data-design='royal'];
+ * das klassische Design in styles.css bleibt unberührt.
+ *
+ * Schichten (innerhalb von .rx-app): Hintergrund < Seite < Wischer < Menü < Dialog < Intro.
+ */
+
+/* ------------------------------------------------------------ Bewegungen */
+
+@keyframes rx-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Ruckeln in drei Posen: wirkt wie von Hand animiert. */
+@keyframes rx-jitter {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    transform: rotate(7deg) scale(1.07);
+  }
+  66% {
+    transform: rotate(-5deg) scale(0.95);
+  }
+}
+
+@keyframes rx-drift {
+  to {
+    transform: translate(13px, 13px);
+  }
+}
+
+@keyframes rx-ghost-in {
+  from {
+    opacity: 0;
+    transform: translateX(28%) skewX(-24deg);
+  }
+}
+
+@keyframes rx-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-130%) skewX(-30deg);
+  }
+}
+
+@keyframes rx-cursor-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rx-cut-white {
+  0% {
+    clip-path: polygon(2% 14%, 97% 0, 100% 52%, 95% 100%, 0 90%);
+  }
+  33% {
+    clip-path: polygon(0 8%, 99% 5%, 97% 48%, 99% 94%, 2% 100%);
+  }
+  66% {
+    clip-path: polygon(3% 5%, 95% 2%, 100% 60%, 93% 100%, 1% 86%);
+  }
+}
+
+@keyframes rx-cut-red {
+  0% {
+    clip-path: polygon(0 10%, 100% 4%, 96% 96%, 3% 100%);
+  }
+  33% {
+    clip-path: polygon(3% 0, 97% 12%, 100% 100%, 0 90%);
+  }
+  66% {
+    clip-path: polygon(1% 16%, 99% 0, 94% 92%, 5% 100%);
+  }
+}
+
+@keyframes rx-slam-left {
+  from {
+    opacity: 0;
+    transform: translateX(-80px) skewX(-16deg);
+  }
+}
+
+@keyframes rx-card-in {
+  from {
+    opacity: 0;
+    transform: translate(80px, 18px) skewX(-9deg);
+  }
+}
+
+@keyframes rx-stat-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50px) rotate(-10deg) scale(1.18);
+  }
+}
+
+@keyframes rx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes rx-letter-in {
+  from {
+    opacity: 0;
+    scale: 2.8;
+  }
+}
+
+@keyframes rx-letter-wobble {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(2.5deg) translateY(-1px);
+  }
+  70% {
+    transform: rotate(-2deg) translateY(1px);
+  }
+}
+
+@keyframes rx-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rx-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-7deg);
+  }
+}
+
+@keyframes rx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rx-slash {
+  from {
+    transform: translateX(-115%);
+  }
+}
+
+@keyframes rx-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-60px, 34px) rotate(-7deg) scale(0.8);
+  }
+}
+
+@keyframes rx-tag-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50px) scaleX(0.3);
+  }
+}
+
+@keyframes rx-shake {
+  25% {
+    transform: translateX(-7px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(7px) rotate(1.5deg);
+  }
+}
+
+@keyframes rx-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes rx-jolt {
+  0% {
+    transform: rotate(-14deg) scale(1.25);
+  }
+  50% {
+    transform: rotate(10deg) scale(1.1);
+  }
+}
+
+/* Seitenwechsel: drei Bahnen fegen von links herein, decken kurz alles zu und ziehen rechts ab. */
+@keyframes rx-wipe {
+  0% {
+    transform: translateX(-125%);
+  }
+  30%,
+  46% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(125%);
+  }
+}
+
+@keyframes rx-wipe-star {
+  0% {
+    transform: scale(0) rotate(-120deg);
+  }
+  30% {
+    transform: scale(1) rotate(0deg);
+  }
+  46% {
+    transform: scale(1.12) rotate(14deg);
+  }
+  78%,
+  100% {
+    transform: translateX(70vw) scale(0.2) rotate(200deg);
+  }
+}
+
+@keyframes rx-burst-in {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+}
+
+@keyframes rx-stamp {
+  from {
+    opacity: 0;
+    transform: scale(3.4) rotate(18deg);
+  }
+}
+
+@keyframes rx-intro-out {
+  to {
+    transform: translateX(135%) skewX(-22deg);
+  }
+}
+
+/* ------------------------------------------------------------ Design */
+
+:root[data-design='royal'] {
+  --rx-red: #e60012;
+  --rx-red-hot: #ff2a3a;
+  --rx-black: #0b0b0b;
+  --rx-grey: #b9b9b9;
+  --rx-yellow: #ffe14a;
+  --rx-side: 310px;
+  --rx-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Avenir Next Condensed', sans-serif;
+  --rx-label: 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  /* Schnappt über das Ziel hinaus und federt zurück. */
+  --rx-snap: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --rx-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --rx-star: polygon(50% 0, 63% 32%, 98% 36%, 71% 56%, 80% 93%, 50% 72%, 19% 90%, 30% 57%, 2% 33%, 38% 33%);
+
+  /* Die Variablen des klassischen Designs, damit nichts in dessen Farben durchscheint. */
+  --bg: var(--rx-red);
+  --surface: var(--rx-black);
+  --surface-2: #1c1c1c;
+  --text: #fff;
+  --muted: var(--rx-grey);
+  --border: #3a3a3a;
+  --primary: var(--rx-red-hot);
+  --primary-hover: #fff;
+  --primary-soft: #2a2a2a;
+  --on-primary: #fff;
+  --pos: var(--rx-yellow);
+  --neg: var(--rx-red-hot);
+  --warn-bg: var(--rx-yellow);
+  --warn-text: var(--rx-yellow);
+  color-scheme: dark;
+
+  body {
+    background: #b8000d;
+    color: #fff;
+  }
+
+  ::selection {
+    background: var(--rx-yellow);
+    color: #000;
+  }
+
+  :is(.btn, .icon-btn, .swatch, .rx-switch, a, input, select, summary):focus-visible {
+    outline: 3px solid var(--rx-yellow);
+    outline-offset: 2px;
+  }
+
+  .boot {
+    color: #fff;
+
+    h1 {
+      color: #fff;
+      font: italic 400 3rem var(--rx-display);
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 #000;
+    }
+  }
+
+  /* ---------------------------------------------------------- Bühne */
+
+  .rx-app {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: var(--rx-side) minmax(0, 1fr);
+    min-height: 100%;
+  }
+
+  .rx-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(120% 90% at 68% 30%, #f6101f 0%, var(--rx-red) 45%, #b8000d 100%);
+  }
+
+  /* Strahlenkranz, der sich langsam dreht. */
+  .rx-bg-burst {
+    position: absolute;
+    left: 64%;
+    top: 36%;
+    width: 220vmax;
+    height: 220vmax;
+    margin: -110vmax 0 0 -110vmax;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgb(0 0 0 / 10%) 0 5deg, transparent 5deg 10deg);
+    mask-image: radial-gradient(circle, transparent 3%, #000 16%);
+    animation: rx-spin 260s linear infinite;
+  }
+
+  /* Rasterpunkte wie im Zeitungsdruck, laufen zur Ecke hin aus. */
+  .rx-bg-dots {
+    position: absolute;
+    inset: -13px;
+    background: radial-gradient(circle, rgb(0 0 0 / 55%) 0 2.1px, transparent 2.7px) 0 0 / 13px 13px;
+    mask-image: linear-gradient(118deg, transparent 38%, #000 115%);
+    animation: rx-drift 5s linear infinite;
+  }
+
+  .rx-star {
+    position: absolute;
+    color: #000;
+    animation: rx-jitter 1.5s steps(1) infinite;
+  }
+
+  .rx-star-1 {
+    right: 5%;
+    top: 9%;
+    width: 110px;
+    opacity: 0.9;
+  }
+
+  .rx-star-2 {
+    right: 17%;
+    top: 22%;
+    width: 38px;
+    color: #fff;
+    animation-delay: -0.5s;
+  }
+
+  .rx-star-3 {
+    right: -30px;
+    bottom: 12%;
+    width: 190px;
+    opacity: 0.55;
+    animation-duration: 2.1s;
+  }
+
+  .rx-star-4 {
+    left: 46%;
+    bottom: 5%;
+    width: 54px;
+    color: #fff;
+    opacity: 0.85;
+    animation-delay: -0.9s;
+  }
+
+  /* Der Name der Seite, riesig und nur als Umriss, hinter dem Inhalt. */
+  .rx-ghost {
+    position: absolute;
+    right: -1.5vw;
+    top: 1vh;
+    color: transparent;
+    font: italic 400 clamp(8rem, 17vw, 17rem) / 0.82 var(--rx-display);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    -webkit-text-stroke: 3px rgb(0 0 0 / 26%);
+    rotate: -7deg;
+    transform-origin: 100% 0;
+    animation: rx-ghost-in 0.7s var(--rx-out) both;
+    animation-delay: var(--rx-enter);
+  }
+
+  /* ---------------------------------------------------------- Menü */
+
+  .rx-side {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 20px 0 18px 22px;
+  }
+
+  /* Schwarze Fläche mit gezackter Kante, darunter ein weißer Rand. */
+  .rx-slab {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: calc(var(--rx-side) + 46px);
+    background: #000;
+    clip-path: polygon(0 0, 100% 0, 84% 19%, 95% 43%, 81% 66%, 93% 84%, 83% 100%, 0 100%);
+  }
+
+  .rx-slab-edge {
+    z-index: -2;
+    background: #fff;
+    translate: 9px 0;
+    clip-path: polygon(0 0, 98% 0, 86% 20%, 97% 42%, 82% 67%, 95% 85%, 84% 100%, 0 100%);
+  }
+
+  .rx-star-5 {
+    left: 118px;
+    top: 50%;
+    z-index: -1;
+    width: 150px;
+    color: #1c1c1c;
+    animation-duration: 2.4s;
+  }
+
+  .rx-star-6 {
+    left: -34px;
+    bottom: 26%;
+    z-index: -1;
+    width: 120px;
+    color: #171717;
+    animation-delay: -0.7s;
+  }
+
+  .rx-brand {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+    width: fit-content;
+    margin: 4px 0 34px;
+    color: #fff;
+    font-size: 1.85rem;
+    text-decoration: none;
+    rotate: -4deg;
+    animation: rx-slam-left 0.5s var(--rx-out) backwards;
+    animation-delay: var(--rx-enter);
+
+    /* Auf Schwarz wären schwarze Schnipsel unsichtbar. */
+    .rx-paper-k {
+      background: var(--rx-red);
+    }
+
+    .rx-paper-n {
+      text-shadow: 3px 3px 0 var(--rx-red);
+    }
+  }
+
+  .rx-clock {
+    flex: none;
+    width: 50px;
+    overflow: visible;
+    transition: rotate 0.4s var(--rx-snap);
+  }
+
+  .rx-brand:hover .rx-clock {
+    rotate: 72deg;
+  }
+
+  .rx-clock-face {
+    fill: #fff;
+  }
+
+  .rx-clock line {
+    stroke: #000;
+    stroke-linecap: square;
+    transform-box: view-box;
+    transform-origin: 50px 52px;
+  }
+
+  .rx-clock-hour {
+    stroke-width: 7;
+    animation: rx-spin 43200s linear infinite;
+  }
+
+  .rx-clock-minute {
+    stroke-width: 5;
+    animation: rx-spin 3600s linear infinite;
+  }
+
+  .rx-clock-second {
+    stroke: var(--rx-red) !important;
+    stroke-width: 2.5;
+    animation: rx-spin 60s steps(60) infinite;
+  }
+
+  .rx-brand-tag {
+    position: absolute;
+    right: 4px;
+    bottom: -17px;
+    padding: 1px 12px 0 10px;
+    background: var(--rx-red);
+    color: #fff;
+    font: italic 800 0.78rem var(--rx-label);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    rotate: -3deg;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+
+  .rx-menu {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .rx-item {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-left: var(--dx);
+    padding: 6px 26px 3px 22px;
+    color: #fff;
+    font: italic 400 var(--size) / 1 var(--rx-display);
+    letter-spacing: 0.015em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    rotate: var(--rot);
+    transform-origin: 0 50%;
+    transition:
+      translate 0.2s var(--rx-snap),
+      color 0.08s;
+    animation: rx-item-in 0.5s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 90ms + var(--i) * 55ms);
+
+    svg {
+      display: none;
+    }
+
+    span::first-letter {
+      font-size: 1.26em;
+    }
+
+    /* Kleiner Stern, der beim Überfahren aufspringt. */
+    &::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      margin-top: -11px;
+      background: var(--rx-red-hot);
+      clip-path: var(--rx-star);
+      scale: 0;
+      transition:
+        scale 0.2s var(--rx-snap),
+        rotate 0.3s var(--rx-snap);
+    }
+
+    &:is(:hover, :focus-visible):not(.active) {
+      color: var(--rx-red-hot);
+      translate: 12px 0;
+
+      &::before {
+        scale: 1;
+        rotate: 144deg;
+      }
+    }
+
+    /* Schwarz wird die Schrift erst, wenn die weiße Markierung angekommen ist. */
+    &.active {
+      color: #000;
+      transition: color 0s 0.1s;
+    }
+  }
+
+  .rx-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    width: var(--w);
+    height: var(--h);
+    pointer-events: none;
+    translate: var(--x) var(--y);
+    rotate: var(--rot);
+    transform-origin: 0 50%;
+    transition:
+      translate 0.34s var(--rx-snap),
+      rotate 0.34s var(--rx-snap),
+      width 0.34s var(--rx-snap),
+      height 0.34s var(--rx-snap);
+    animation: rx-cursor-in 0.35s var(--rx-snap) backwards;
+    animation-delay: calc(var(--rx-enter) + 90ms);
+  }
+
+  .rx-cursor-white,
+  .rx-cursor-red {
+    position: absolute;
+    inset: -3px -16px -3px -8px;
+  }
+
+  .rx-cursor-white {
+    background: #fff;
+    animation: rx-cut-white 1.2s steps(1) infinite;
+  }
+
+  .rx-cursor-red {
+    background: var(--rx-red);
+    translate: 8px 7px;
+    animation: rx-cut-red 1.2s steps(1) -0.2s infinite;
+  }
+
+  .rx-cursor-star {
+    position: absolute;
+    right: -50px;
+    top: calc(50% - 13px);
+    width: 26px;
+    color: var(--rx-red-hot);
+    animation: rx-spin 6s linear infinite;
+  }
+
+  .rx-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    padding-right: 70px;
+    animation: rx-rise 0.5s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 520ms);
+  }
+
+  /* Datum wie auf einem Abreißkalender. */
+  .rx-date {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    margin: 0 0 22px 2px;
+    color: #fff;
+    font-family: var(--rx-display);
+    font-style: italic;
+    line-height: 0.9;
+    rotate: -5deg;
+  }
+
+  .rx-date-day {
+    font-size: 4.4rem;
+    text-shadow: 4px 4px 0 var(--rx-red);
+  }
+
+  .rx-date-month {
+    margin-left: 2px;
+    font-size: 2.1rem;
+  }
+
+  .rx-date-wd {
+    align-self: center;
+    margin-left: 14px;
+    padding: 6px 14px 3px 12px;
+    background: #fff;
+    color: #000;
+    font-size: 1.7rem;
+    text-transform: uppercase;
+    rotate: 8deg;
+    clip-path: polygon(0 6%, 100% 0, 94% 100%, 4% 92%);
+  }
+
+  .rx-date-kw {
+    position: absolute;
+    left: 4px;
+    bottom: -19px;
+    color: var(--rx-red-hot);
+    font: italic 800 0.85rem var(--rx-label);
+    letter-spacing: 0.18em;
+  }
+
+  .rx-save {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #fff;
+    font: italic 800 0.76rem var(--rx-label);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .rx-save-star {
+    width: 14px;
+  }
+
+  .rx-save-saving .rx-save-star {
+    color: var(--rx-yellow);
+    animation: rx-spin 0.6s linear infinite;
+  }
+
+  .rx-save-error,
+  .rx-save-conflict {
+    color: var(--rx-red-hot);
+    animation: rx-blink 0.7s steps(1) infinite;
+  }
+
+  .rx-switch {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #8a8a8a;
+    font: italic 700 0.74rem var(--rx-label);
+    letter-spacing: 0.12em;
+    text-decoration: underline 2px var(--rx-red);
+    text-transform: uppercase;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  /* ---------------------------------------------------------- Seite */
+
+  .rx-main {
+    position: relative;
+    max-width: 1260px;
+    padding: 28px 44px 80px 70px;
+  }
+
+  .rx-loading {
+    color: #fff;
+    font: italic 400 2rem var(--rx-display);
+    text-transform: uppercase;
+    text-shadow: 3px 3px 0 #000;
+    animation: rx-blink 0.5s steps(1) infinite;
+  }
+
+  /* Reihenfolge, in der die Teile einer Seite einfliegen. */
+  .rx-page > :nth-child(2),
+  .stats > :nth-child(2) {
+    --rx-n: 1;
+  }
+
+  .rx-page > :nth-child(3),
+  .stats > :nth-child(3) {
+    --rx-n: 2;
+  }
+
+  .rx-page > :nth-child(4),
+  .stats > :nth-child(4) {
+    --rx-n: 3;
+  }
+
+  .rx-page > :nth-child(5),
+  .stats > :nth-child(5) {
+    --rx-n: 4;
+  }
+
+  .rx-page > :nth-child(6) {
+    --rx-n: 5;
+  }
+
+  .rx-page > :nth-child(n + 7) {
+    --rx-n: 6;
+  }
+
+  .page-head {
+    gap: 20px 28px;
+    margin-bottom: 34px;
+    animation: rx-slam-left 0.55s var(--rx-out) backwards;
+    animation-delay: var(--rx-enter);
+
+    h1 {
+      margin: 8px 0 14px;
+      font-size: clamp(2.3rem, 4.3vw, 3.6rem);
+      line-height: 1.15;
+      letter-spacing: 0;
+      rotate: -3deg;
+      transform-origin: 0 100%;
+    }
+
+    /* Untertitel auf schwarzem Streifen. */
+    p.muted {
+      display: block;
+      width: fit-content;
+      margin: 8px 0 0 4px;
+      padding: 6px 26px 6px 16px;
+      background: #000;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 6px 100%);
+    }
+  }
+
+  .page-actions,
+  .button-row {
+    gap: 14px;
+  }
+
+  .page-actions {
+    margin-left: auto;
+  }
+
+  .rx-ransom {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.14em 0.5em;
+  }
+
+  .rx-word {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .rx-letter {
+    display: inline-block;
+    min-width: 0.66em;
+    margin: 0 0.012em;
+    padding: 0.05em 0.1em 0;
+    font-size: calc(1em * var(--s));
+    font-style: normal;
+    line-height: 1.04;
+    text-align: center;
+    rotate: var(--r);
+    translate: 0 var(--y);
+    animation:
+      rx-letter-in 0.4s var(--rx-snap) backwards,
+      rx-letter-wobble 2.6s steps(1) infinite;
+    animation-delay:
+      calc(var(--rx-enter) + var(--i) * 34ms),
+      calc(var(--i) * -370ms);
+  }
+
+  .rx-paper-w {
+    background: #fff;
+    color: #000;
+    clip-path: polygon(4% 0, 100% 5%, 95% 100%, 0 94%);
+  }
+
+  .rx-paper-k {
+    background: #000;
+    color: #fff;
+    clip-path: polygon(0 6%, 96% 0, 100% 95%, 6% 100%);
+  }
+
+  .rx-paper-n {
+    color: #fff;
+    text-shadow: 3px 3px 0 #000;
+  }
+
+  .rx-font-0 {
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-weight: 400;
+  }
+
+  .rx-font-1 {
+    font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+    font-size: calc(0.8em * var(--s));
+    font-weight: 900;
+  }
+
+  .rx-font-2 {
+    font-family: 'Bodoni 72', Didot, Georgia, serif;
+    font-weight: 700;
+  }
+
+  .rx-font-3 {
+    font-family: 'American Typewriter', 'Courier New', monospace;
+    font-weight: 700;
+  }
+
+  .rx-font-4 {
+    font-family: Futura, 'Trebuchet MS', sans-serif;
+    font-size: calc(0.9em * var(--s));
+    font-weight: 700;
+  }
+
+  /* ---------------------------------------------------------- Karten */
+
+  /* Schwarze Fläche, schief geschnitten; darunter schaut ein weißes Blatt hervor. */
+  .card {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 30px;
+    padding: 24px 28px 22px 26px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #fff;
+    animation: rx-card-in 0.5s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 120ms + var(--rx-n, 0) * 60ms);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+
+    &::before {
+      background: var(--rx-black);
+      clip-path: polygon(0 5px, 100% 0, calc(100% - 7px) calc(100% - 4px), 6px 100%);
+    }
+
+    &::after {
+      z-index: -2;
+      background: #fff;
+      translate: 8px 8px;
+      clip-path: polygon(10px 0, 100% 7px, calc(100% - 2px) 100%, 0 calc(100% - 7px));
+    }
+
+    h3 {
+      width: fit-content;
+      margin: -36px 0 18px -36px;
+      padding: 6px 26px 4px 16px;
+      background: #fff;
+      color: #000;
+      font: italic 400 1.4rem / 1.1 var(--rx-display);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      rotate: -2deg;
+      clip-path: polygon(0 0, 100% 3px, calc(100% - 12px) 100%, 5px calc(100% - 2px));
+    }
+  }
+
+  .columns,
+  .report-layout {
+    gap: 30px;
+  }
+
+  .stack .card:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---------------------------------------------------------- Kennzahlen */
+
+  .stats {
+    gap: 26px 22px;
+    margin-bottom: 34px;
+  }
+
+  .stat {
+    margin: 0;
+    padding: 30px 22px 18px 24px;
+    transition:
+      rotate 0.2s var(--rx-snap),
+      translate 0.2s var(--rx-snap);
+    animation-name: rx-stat-in;
+    animation-timing-function: var(--rx-snap);
+    animation-delay: calc(var(--rx-enter) + 80ms + var(--rx-n, 0) * 70ms);
+
+    &:nth-child(odd) {
+      rotate: -1.4deg;
+    }
+
+    &:nth-child(even) {
+      rotate: 1.1deg;
+    }
+
+    &:hover {
+      rotate: 0deg;
+      translate: 0 -4px;
+    }
+  }
+
+  .stat-label {
+    position: absolute;
+    left: 8px;
+    top: -11px;
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    padding: 4px 18px 2px 10px;
+    background: #fff;
+    color: #000;
+    font: italic 800 0.84rem var(--rx-label);
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    rotate: -2.5deg;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 4px 100%);
+  }
+
+  .stat-value {
+    margin: 4px 0 8px;
+    font: italic 400 2.6rem / 1 var(--rx-display);
+    letter-spacing: 0.01em;
+    text-shadow: 3px 3px 0 var(--rx-red);
+    white-space: normal;
+  }
+
+  .stat-of {
+    display: inline-block;
+    color: var(--rx-grey);
+    font-size: 1.2rem;
+    font-weight: 400;
+    text-shadow: none;
+    white-space: nowrap;
+  }
+
+  .stat-sub {
+    color: var(--rx-grey);
+  }
+
+  .tone-pos {
+    color: var(--rx-yellow);
+  }
+
+  .tone-neg {
+    color: var(--rx-red-hot);
+    text-shadow: 2px 2px 0 #fff;
+  }
+
+  .tone-accent {
+    color: #fff;
+  }
+
+  .progress {
+    height: 12px;
+    margin-top: 9px;
+    border: 0;
+    border-radius: 0;
+    background: #3a3a3a;
+    transform: skewX(-28deg);
+  }
+
+  .progress-bar {
+    border-radius: 0;
+    background: #fff;
+    transform-origin: 0 50%;
+    animation: rx-grow 0.8s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 450ms);
+
+    &.done {
+      background: var(--rx-yellow);
+    }
+  }
+
+  /* ---------------------------------------------------------- Zeiterfassung */
+
+  .toolbar {
+    gap: 14px 24px;
+    margin-bottom: 30px;
+    animation: rx-slam-left 0.5s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 60ms);
+
+    .check {
+      margin: 0;
+      padding: 8px 24px 8px 16px;
+      background: #000;
+      font-weight: 600;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+  }
+
+  .month-nav {
+    gap: 10px;
+  }
+
+  .month-nav-label {
+    display: inline-block;
+    min-width: 230px;
+    color: #fff;
+    font: italic 400 2.1rem / 1 var(--rx-display);
+    text-shadow: 3px 3px 0 #000;
+    text-transform: uppercase;
+    animation: rx-pop 0.3s var(--rx-snap);
+  }
+
+  .week {
+    padding: 0 0 10px;
+    overflow: visible;
+  }
+
+  .week-head {
+    padding: 13px 26px 9px 22px;
+    border: 0;
+    background: #fff;
+    color: #000;
+    font: italic 800 0.98rem var(--rx-label);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    clip-path: polygon(0 5px, 100% 0, calc(100% - 4px) 100%, 0 calc(100% - 5px));
+
+    strong {
+      font: italic 400 1.4rem var(--rx-display);
+      letter-spacing: 0.03em;
+    }
+
+    .muted {
+      color: #444;
+    }
+  }
+
+  .day {
+    grid-template-columns: 70px minmax(0, 1fr) auto 34px;
+    margin: 0 14px 0 6px;
+    padding: 13px 14px;
+    border-bottom: 2px dotted #3a3a3a;
+
+    &:hover {
+      background: #1c1c1c;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .day-today {
+    background: linear-gradient(100deg, rgb(230 0 18 / 55%), rgb(230 0 18 / 0%) 60%);
+    box-shadow: none;
+
+    &:hover {
+      background: linear-gradient(100deg, rgb(230 0 18 / 70%), #1c1c1c 60%);
+    }
+
+    /* Der heutige Tag bekommt einen weißen Schnipsel. */
+    .day-date {
+      width: fit-content;
+      margin: -5px 0 0 -8px;
+      padding: 6px 10px 4px;
+      background: #fff;
+      color: #000;
+      opacity: 1;
+      rotate: -5deg;
+      clip-path: polygon(0 5%, 100% 0, 95% 100%, 5% 94%);
+
+      span {
+        color: #000;
+      }
+    }
+  }
+
+  .day-date {
+    strong {
+      font: italic 400 1.5rem / 1 var(--rx-display);
+      text-transform: uppercase;
+    }
+
+    span {
+      color: var(--rx-grey);
+      font-weight: 600;
+    }
+  }
+
+  .day-sum strong {
+    font: italic 400 1.35rem var(--rx-display);
+  }
+
+  .day-body {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 470px) {
+    .entry {
+      grid-template-columns: 96px minmax(0, 1fr) 46px 64px;
+    }
+
+    .entry-note {
+      display: none;
+    }
+  }
+
+  @container (max-width: 330px) {
+    .entry {
+      grid-template-columns: minmax(0, 1fr) auto 64px;
+      row-gap: 2px;
+    }
+
+    .entry-time {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .entry-time {
+    font: italic 800 1.04rem var(--rx-label);
+    letter-spacing: 0.02em;
+  }
+
+  .entry-dur {
+    font: italic 400 1.15rem var(--rx-display);
+  }
+
+  .entry-note {
+    color: var(--rx-grey);
+  }
+
+  .day-warning {
+    color: var(--rx-yellow);
+    font-weight: 600;
+  }
+
+  /* Projektfarbe als Raute. */
+  .dot {
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+    border-radius: 0;
+    box-shadow: 0 0 0 2px #fff;
+    rotate: 45deg;
+  }
+
+  /* ---------------------------------------------------------- Buttons */
+
+  /* Parallelogramm mit hartem Schlagschatten; beim Überfahren tauschen die Farben. */
+  .btn {
+    --face: #fff;
+    --ink: #000;
+    --under: #000;
+    --face-hover: #000;
+    --ink-hover: #fff;
+    --under-hover: #fff;
+
+    position: relative;
+    isolation: isolate;
+    padding: 10px 24px 8px 22px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: italic 800 1rem / 1.2 var(--rx-label);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition: translate 0.14s var(--rx-snap);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--face);
+      clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+      transition: translate 0.14s var(--rx-snap);
+    }
+
+    &::after {
+      z-index: -2;
+      background: var(--under);
+      translate: 5px 5px;
+    }
+
+    &:hover:not(:disabled) {
+      border: 0;
+      background: transparent;
+      color: var(--ink-hover);
+      translate: -2px -2px;
+
+      &::before {
+        background: var(--face-hover);
+      }
+
+      &::after {
+        background: var(--under-hover);
+        translate: 8px 8px;
+      }
+
+      svg {
+        animation: rx-jolt 0.3s steps(2);
+      }
+    }
+
+    &:active:not(:disabled) {
+      translate: 4px 4px;
+
+      &::after {
+        translate: 1px 1px;
+      }
+    }
+  }
+
+  .btn-primary {
+    --face: #000;
+    --ink: #fff;
+    --under: #fff;
+    --face-hover: #fff;
+    --ink-hover: #000;
+    --under-hover: #000;
+
+    padding: 12px 28px 10px 24px;
+    font-size: 1.12rem;
+  }
+
+  .btn-sm {
+    padding: 6px 18px 4px 16px;
+    font-size: 0.84rem;
+  }
+
+  /* Auf schwarzen Flächen übernimmt Rot die Rolle des Schattens. */
+  :is(.card, .modal) .btn {
+    --under: var(--rx-red);
+    --face-hover: var(--rx-red);
+    --under-hover: #fff;
+  }
+
+  :is(.card, .modal) .btn-primary {
+    --face: var(--rx-red);
+    --under: #fff;
+    --face-hover: #fff;
+    --ink-hover: #000;
+    --under-hover: var(--rx-red);
+  }
+
+  .notice .btn {
+    --face: #000;
+    --ink: #fff;
+    --under: var(--rx-red);
+    --face-hover: var(--rx-red);
+    --under-hover: #000;
+
+    flex: none;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 0;
+    color: #fff;
+    transform: skewX(-12deg);
+
+    svg {
+      transform: skewX(12deg);
+    }
+
+    &:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    &.danger:hover {
+      background: var(--rx-red);
+      color: #fff;
+    }
+
+    &.add {
+      border: 0;
+      background: #fff;
+      color: #000;
+
+      &:hover {
+        background: var(--rx-red);
+        color: #fff;
+
+        svg {
+          animation: rx-jolt 0.3s steps(2);
+        }
+      }
+    }
+  }
+
+  .month-nav .icon-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: #000;
+
+    &:hover {
+      background: #fff;
+    }
+  }
+
+  .entry-actions {
+    opacity: 0.7;
+  }
+
+  /* ---------------------------------------------------------- Badges & Hinweise */
+
+  .badge {
+    padding: 3px 13px 1px 11px;
+    border-radius: 0;
+    font: italic 800 0.8rem var(--rx-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+
+  .badge-feiertag {
+    background: var(--rx-yellow);
+    color: #000;
+  }
+
+  .badge-urlaub {
+    background: #fff;
+    color: #000;
+  }
+
+  .badge-krank {
+    background: var(--rx-red);
+    color: #fff;
+  }
+
+  .badge-pflege {
+    background: #fff;
+    color: var(--rx-red);
+  }
+
+  .badge-dienstverhinderung {
+    background: #000;
+    box-shadow: inset 0 0 0 20px #2c2c2c;
+    color: var(--rx-yellow);
+  }
+
+  .badge-zeitausgleich,
+  .badge-muted {
+    background: #444;
+    color: #e4e4e4;
+  }
+
+  /* Weißer Zettel mit rotem Ausrufezeichen. */
+  .notice {
+    position: relative;
+    margin-bottom: 30px;
+    padding: 13px 30px 12px 58px;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-weight: 600;
+    clip-path: polygon(0 4px, 100% 0, calc(100% - 9px) 100%, 6px calc(100% - 3px));
+    animation: rx-card-in 0.5s var(--rx-out) backwards;
+    animation-delay: calc(var(--rx-enter) + 120ms + var(--rx-n, 0) * 60ms);
+
+    &::before {
+      content: '!';
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
+      background: var(--rx-red);
+      color: #fff;
+      font: italic 400 1.35rem / 1 var(--rx-display);
+      rotate: -10deg;
+    }
+  }
+
+  .notice-warn {
+    background: var(--rx-yellow);
+    color: #000;
+
+    &::before {
+      background: #000;
+    }
+  }
+
+  .warn-text {
+    color: var(--rx-red);
+    font-weight: 700;
+  }
+
+  .plain-list li {
+    border-bottom: 2px dotted #3a3a3a;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline 2px var(--rx-red-hot);
+    text-underline-offset: 3px;
+  }
+
+  .link {
+    display: inline-block;
+    padding: 3px 14px 1px 12px;
+    background: var(--rx-red);
+    color: #fff;
+    font: italic 800 0.82rem var(--rx-label);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    transition: translate 0.15s var(--rx-snap);
+
+    &:hover {
+      background: #fff;
+      color: #000;
+      text-decoration: none;
+      translate: 5px 0;
+    }
+  }
+
+  .week-head .link {
+    background: #000;
+
+    &:hover {
+      background: var(--rx-red);
+      color: #fff;
+    }
+  }
+
+  code {
+    padding: 1px 7px;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-weight: 600;
+  }
+
+  /* ---------------------------------------------------------- Formulare */
+
+  /* Weiße Felder mit abgeschnittener Ecke. */
+  input[type='text'],
+  input[type='date'],
+  input[type='time'],
+  input[type='number'],
+  select {
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(-45deg, transparent 8px, #fff 8.5px);
+    color: #000;
+    font-weight: 600;
+    color-scheme: light;
+  }
+
+  input::placeholder {
+    color: #8a8a8a;
+  }
+
+  input.invalid {
+    background: linear-gradient(-45deg, transparent 8px, #ffd0d4 8.5px);
+    box-shadow: inset 0 -4px 0 var(--rx-red);
+    animation: rx-shake 0.3s;
+  }
+
+  .field-label {
+    font: italic 800 0.86rem var(--rx-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .field-hint {
+    color: var(--rx-grey);
+  }
+
+  .field-error,
+  .form-error {
+    width: fit-content;
+    padding: 3px 16px 3px 10px;
+    background: var(--rx-red);
+    color: #fff;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    animation: rx-shake 0.3s;
+  }
+
+  /* Kästchen: schiefes weißes Quadrat, angekreuzt rot mit Haken bzw. Stern. */
+  .check input,
+  .choice input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    background: #fff center / 14px no-repeat;
+    cursor: pointer;
+    appearance: none;
+    rotate: -6deg;
+    transition: rotate 0.2s var(--rx-snap);
+
+    &:checked {
+      background-color: var(--rx-red);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 7.5 5.5 11.5 12.5 2.5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");
+      rotate: 6deg;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .choice input {
+    margin-top: 2px;
+
+    &:checked {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 63 32 98 36 71 56 80 93 50 72 19 90 30 57 2 33 38 33Z' fill='%23fff'/%3E%3C/svg%3E");
+    }
+  }
+
+  .check.disabled {
+    color: #8a8a8a;
+  }
+
+  /* Auswahlliste: die gewählte Zeile wird weiß und rückt nach rechts. */
+  .choice {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 24px 12px 14px;
+    border: 0;
+    border-radius: 0;
+    background: #1e1e1e;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: translate 0.18s var(--rx-snap);
+
+    &:hover {
+      background: #2e2e2e;
+      translate: 6px 0;
+    }
+
+    &.selected {
+      background: #fff;
+      color: #000;
+      translate: 10px 0;
+
+      .muted {
+        color: #3a3a3a;
+      }
+    }
+
+    &:has(input:focus-visible) {
+      box-shadow: inset 0 0 0 3px var(--rx-yellow);
+    }
+
+    strong {
+      font: italic 800 1.05rem var(--rx-label);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+
+  .chips {
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 6px 17px 4px 15px;
+    border: 0;
+    border-radius: 0;
+    background: #2e2e2e;
+    color: #fff;
+    font: italic 800 0.84rem var(--rx-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+
+    &:hover {
+      background: var(--rx-red);
+    }
+
+    &.selected {
+      background: #fff;
+      color: #000;
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: inset 0 0 0 3px var(--rx-yellow);
+    }
+  }
+
+  .swatches {
+    gap: 14px;
+    padding: 6px 4px;
+  }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 0;
+    rotate: 45deg;
+    transition: scale 0.18s var(--rx-snap);
+
+    &:hover {
+      scale: 1.2;
+    }
+
+    &.selected {
+      box-shadow:
+        0 0 0 3px var(--rx-black),
+        0 0 0 6px #fff;
+      scale: 1.1;
+    }
+  }
+
+  .weekplan {
+    label {
+      color: #8a8a8a;
+      font: italic 800 0.92rem var(--rx-label);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    label.active {
+      color: #fff;
+    }
+
+    label.active input {
+      background: linear-gradient(-45deg, transparent 8px, var(--rx-red) 8.5px);
+      color: #fff;
+    }
+  }
+
+  /* Vorschau im Abwesenheits-Dialog: weißer Zettel. */
+  .preview {
+    padding: 13px 22px 12px 16px;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
+    font-weight: 500;
+    clip-path: polygon(0 0, 100% 3px, calc(100% - 8px) 100%, 4px calc(100% - 3px));
+
+    .muted {
+      color: #444;
+    }
+  }
+
+  /* ---------------------------------------------------------- Dialog */
+
+  .backdrop {
+    z-index: 60;
+    background: rgb(0 0 0 / 80%);
+    animation: rx-fade 0.14s both;
+
+    /* Roter Streifen, der quer durchs Bild schlägt. */
+    &::before {
+      content: '';
+      position: fixed;
+      inset: 0 -10%;
+      background: var(--rx-red);
+      clip-path: polygon(0 60%, 100% 20%, 100% 46%, 0 88%);
+      pointer-events: none;
+      animation: rx-slash 0.4s var(--rx-out) both;
+    }
+  }
+
+  .modal {
+    position: relative;
+    isolation: isolate;
+    padding: 16px 16px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: rx-modal-in 0.34s var(--rx-snap) both;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+    }
+
+    &::before {
+      inset: 0;
+      background: var(--rx-black);
+      clip-path: polygon(0 8px, 100% 0, calc(100% - 10px) 100%, 8px calc(100% - 6px));
+    }
+
+    /* Weißer Rand, ein wenig anders geschnitten als die schwarze Fläche. */
+    &::after {
+      inset: -9px -11px -11px -9px;
+      z-index: -2;
+      background: #fff;
+      clip-path: polygon(7px 0, 100% 12px, calc(100% - 4px) calc(100% - 5px), 0 100%);
+    }
+  }
+
+  .modal-head {
+    align-items: flex-start;
+    padding: 0 6px 0 0;
+
+    h2 {
+      margin: -34px 0 0 -34px;
+      padding: 9px 30px 6px 20px;
+      background: var(--rx-red);
+      color: #fff;
+      font: italic 400 1.65rem / 1.1 var(--rx-display);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      rotate: -3deg;
+      clip-path: polygon(0 0, 100% 4px, calc(100% - 13px) 100%, 6px calc(100% - 3px));
+      animation: rx-tag-in 0.3s var(--rx-snap) 0.14s backwards;
+    }
+
+    .icon-btn {
+      background: #fff;
+      color: #000;
+
+      &:hover {
+        background: var(--rx-red);
+        color: #fff;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 18px 20px 6px;
+  }
+
+  .modal-foot {
+    gap: 16px;
+    padding: 14px 22px 20px;
+  }
+
+  .modal-info strong {
+    font: italic 400 1.3rem var(--rx-display);
+  }
+
+  /* ---------------------------------------------------------- Tabellen */
+
+  th {
+    border-bottom: 3px solid #fff;
+    color: var(--rx-red-hot);
+    font: italic 800 0.84rem var(--rx-label);
+    letter-spacing: 0.1em;
+  }
+
+  td {
+    border-bottom: 2px dotted #3a3a3a;
+  }
+
+  /* Die Zeile unter dem Zeiger wird weiß, wie der gewählte Eintrag einer Liste. */
+  tbody tr:hover {
+    td {
+      background: #fff;
+      color: #000;
+    }
+
+    td:first-child {
+      background: linear-gradient(104deg, transparent 9px, #fff 10px);
+    }
+
+    td:last-child {
+      background: linear-gradient(104deg, #fff calc(100% - 10px), transparent calc(100% - 9px));
+    }
+
+    .muted {
+      color: #444;
+    }
+
+    .icon-btn {
+      color: #000;
+
+      &:hover {
+        background: #000;
+        color: #fff;
+      }
+
+      &.danger:hover {
+        background: var(--rx-red);
+      }
+    }
+
+    :is(.badge-urlaub, .badge-pflege) {
+      background: #000;
+      color: #fff;
+    }
+
+    .dot {
+      box-shadow: 0 0 0 2px #000;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tfoot td {
+    border-top: 3px solid #fff;
+    border-bottom: 0;
+    font: italic 400 1.15rem var(--rx-display);
+    letter-spacing: 0.03em;
+  }
+
+  .row-muted td {
+    color: #8a8a8a;
+  }
+
+  .rules {
+    summary {
+      width: fit-content;
+      margin: -36px 0 0 -36px;
+      padding: 6px 26px 4px 16px;
+      background: #fff;
+      color: #000;
+      font: italic 400 1.4rem / 1.1 var(--rx-display);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      rotate: -2deg;
+      clip-path: polygon(0 0, 100% 3px, calc(100% - 12px) 100%, 5px calc(100% - 2px));
+
+      &:hover {
+        background: var(--rx-red);
+        color: #fff;
+      }
+    }
+
+    ul {
+      margin-top: 18px;
+    }
+
+    li::marker {
+      color: var(--rx-red-hot);
+    }
+  }
+
+  /* ---------------------------------------------------------- Berichte */
+
+  .report-preview {
+    padding: 18px 20px 18px 16px;
+    overflow: visible;
+  }
+
+  /* ---------------------------------------------------------- Seitenwechsel */
+
+  .rx-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+
+    span {
+      position: absolute;
+      inset: 0 -25%;
+      clip-path: polygon(12% 0, 100% 0, 93% 34%, 97% 58%, 88% 100%, 0 100%, 6% 60%, 3% 38%);
+      animation: rx-wipe 0.64s cubic-bezier(0.6, 0, 0.3, 1) both;
+    }
+  }
+
+  /* Weiß eilt voraus, Rot zieht hinterher, Schwarz deckt zu. */
+  .rx-wipe-white {
+    background: #fff;
+    animation-delay: -45ms !important;
+  }
+
+  .rx-wipe-red {
+    background: #7d000a;
+    animation-delay: 70ms !important;
+  }
+
+  .rx-wipe-black {
+    background: #000;
+  }
+
+  .rx-wipe-star {
+    position: absolute;
+    left: calc(50% + var(--rx-side) / 2 - 110px);
+    top: calc(50% - 110px);
+    width: 220px;
+    color: #fff;
+    animation: rx-wipe-star 0.64s cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+
+  /* ---------------------------------------------------------- Intro */
+
+  .rx-intro {
+    --rx-enter: 260ms;
+
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #000;
+    box-shadow:
+      -70px 0 0 var(--rx-red),
+      -140px 0 0 #fff;
+    animation: rx-intro-out 0.5s cubic-bezier(0.7, 0, 0.2, 1) 1.15s forwards;
+
+    .rx-paper-k {
+      background: var(--rx-red);
+    }
+
+    .rx-paper-n {
+      text-shadow: 0.06em 0.06em 0 var(--rx-red);
+    }
+
+    .rx-letter {
+      animation-delay:
+        calc(var(--rx-enter) + var(--i) * 60ms),
+        calc(var(--i) * -370ms);
+    }
+  }
+
+  .rx-intro-burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 180vmax;
+    height: 180vmax;
+    margin: -90vmax 0 0 -90vmax;
+    background: repeating-conic-gradient(var(--rx-red) 0 7deg, transparent 7deg 20deg);
+    mask-image: radial-gradient(circle, #000 0, #000 16%, transparent 42%);
+    animation: rx-burst-in 0.45s var(--rx-out) backwards;
+  }
+
+  .rx-intro-star {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(70vmin, 620px);
+    margin: max(-35vmin, -310px) 0 0 max(-35vmin, -310px);
+    color: var(--rx-red);
+    animation:
+      rx-burst-in 0.4s var(--rx-snap) 0.1s backwards,
+      rx-jitter 1.2s steps(1) 0.5s infinite;
+  }
+
+  .rx-intro-title {
+    position: relative;
+    color: #fff;
+    font-size: clamp(3.2rem, 10vw, 8rem);
+    rotate: -6deg;
+  }
+
+  .rx-intro-tag {
+    position: absolute;
+    right: 0;
+    bottom: -0.9em;
+    padding: 0.08em 0.6em 0 0.5em;
+    background: #fff;
+    color: #000;
+    font: italic 400 0.42em / 1.2 var(--rx-display);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    rotate: -4deg;
+    clip-path: polygon(4% 0, 100% 6%, 96% 100%, 0 92%);
+    animation: rx-stamp 0.28s var(--rx-snap) 0.86s backwards;
+  }
+
+  /* ---------------------------------------------------------- Mittlere Fenster */
+
+  @media (max-width: 1499px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      align-items: start;
+
+      .card {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------- Niedrige Fenster */
+
+  @media (max-height: 800px) and (min-width: 961px) {
+    .rx-side {
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .rx-brand {
+      margin-bottom: 28px;
+      font-size: 1.6rem;
+    }
+
+    .rx-clock {
+      width: 42px;
+    }
+
+    .rx-menu {
+      gap: 7px;
+    }
+
+    .rx-item {
+      padding-top: 4px;
+      padding-bottom: 2px;
+      font-size: calc(var(--size) * 0.8);
+    }
+
+    .rx-date {
+      margin-bottom: 18px;
+    }
+
+    .rx-date-day {
+      font-size: 3.2rem;
+    }
+
+    .rx-date-month {
+      font-size: 1.6rem;
+    }
+
+    .rx-date-wd {
+      font-size: 1.3rem;
+    }
+  }
+
+  /* ---------------------------------------------------------- Schmale Fenster */
+
+  @media (max-width: 960px) {
+    .rx-app {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Das Menü wandert als Leiste nach oben. */
+    .rx-side {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      height: auto;
+      padding: 6px 0 14px 12px;
+    }
+
+    .rx-slab {
+      width: 100%;
+      clip-path: polygon(0 0, 100% 0, 100% 84%, 78% 100%, 55% 86%, 30% 98%, 0 88%);
+    }
+
+    .rx-slab-edge {
+      translate: 0 6px;
+    }
+
+    .rx-star-5,
+    .rx-star-6,
+    .rx-foot,
+    .rx-brand .rx-ransom,
+    .rx-brand-tag,
+    .rx-cursor-star {
+      display: none;
+    }
+
+    .rx-brand {
+      margin: 0;
+    }
+
+    .rx-clock {
+      width: 40px;
+    }
+
+    .rx-menu {
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
+      padding: 12px 20px 12px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .rx-item {
+      flex: none;
+      margin-left: 0;
+      padding: 5px 16px 3px 14px;
+      font-size: 1.3rem;
+      rotate: -4deg;
+
+      &:is(:hover, :focus-visible):not(.active) {
+        translate: 0 -3px;
+      }
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .rx-cursor {
+      rotate: -4deg;
+    }
+
+    .rx-main {
+      padding: 22px 18px 60px;
+    }
+
+    .rx-ghost {
+      font-size: 7rem;
+    }
+
+    .rx-wipe-star {
+      left: calc(50% - 110px);
+    }
+
+    .card h3,
+    .rules summary {
+      margin-left: -30px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .card {
+      padding: 22px 18px 18px;
+    }
+
+    .card h3,
+    .rules summary {
+      margin-left: -22px;
+    }
+
+    .week {
+      padding: 0 0 8px;
+    }
+
+    .day {
+      grid-template-columns: 56px minmax(0, 1fr) 34px;
+      margin: 0 6px 0 2px;
+      padding: 12px 8px;
+    }
+
+    .month-nav-label {
+      min-width: 0;
+      font-size: 1.6rem;
+    }
+  }
+
+  /* ---------------------------------------------------------- Weniger Bewegung */
+
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.rx-clock-hour, .rx-clock-minute),
+    *::before,
+    *::after {
+      animation-delay: 0s !important;
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001s !important;
+    }
+
+    .rx-wipe,
+    .rx-intro {
+      display: none;
+    }
+  }
+}
