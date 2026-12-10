@@ -10,7 +10,7 @@ export const ABSENCE_LABEL: Record<AbsenceType, string> = {
   zeitausgleich: 'Zeitausgleich',
 };
 
-/** Reihenfolge, falls sich mehrere Abwesenheiten an einem Tag überschneiden. */
+/** Precedence when several absences overlap on one day. */
 const PRIORITY: AbsenceType[] = ['krank', 'urlaub', 'pflege', 'dienstverhinderung', 'zeitausgleich'];
 
 const NOON_MIN = 12 * 60;
@@ -19,27 +19,27 @@ export function entryMinutes(e: Pick<TimeEntry, 'start' | 'end' | 'breakMin'>): 
   return Math.max(0, hmToMin(e.end) - hmToMin(e.start) - e.breakMin);
 }
 
-/** Dauer einer Abwesenheit in Kalendertagen. */
+/** Length of an absence in calendar days. */
 export function absenceLength(a: Pick<Absence, 'from' | 'to'>): number {
   return diffDays(a.from, a.to) + 1;
 }
 
 export interface DayInfo {
   date: ISODate;
-  /** 0 = Montag … 6 = Sonntag */
+  /** 0 = Monday … 6 = Sunday */
   weekday: number;
-  /** Vertragliche Arbeitszeit laut Wochenplan (ab Eintritt), unabhängig vom Erfassungsbeginn. */
+  /** Contractual working time per the weekly schedule (from the entry date), regardless of the tracking start. */
   plannedMin: number;
-  /** Tag liegt ab Erfassungsbeginn und zählt für Soll/Saldo. */
+  /** Day is on or after the tracking start and counts towards target/balance. */
   tracked: boolean;
   holiday?: Holiday;
-  /** 24.12./31.12. ganztägig frei (Einstellung „betriebsfrei“). */
+  /** 24 Dec / 31 Dec off all day ("betriebsfrei" setting). */
   companyFree: boolean;
-  /** 24.12./31.12. mit Arbeitsende 12:00 laut IT-KV. */
+  /** 24 Dec / 31 Dec with work ending at 12:00 per IT-KV. */
   shortDay: boolean;
-  /** Wirksame Abwesenheit an diesem Tag. */
+  /** Effective absence on this day. */
   absence?: Absence;
-  /** Weitere, an diesem Tag überlagerte Abwesenheiten. */
+  /** Other absences on this day that the effective one overrides. */
   shadowed: Absence[];
   entries: TimeEntry[];
   workedMin: number;
@@ -48,7 +48,7 @@ export interface DayInfo {
   absenceCreditMin: number;
   sollMin: number;
   istMin: number;
-  /** Verbrauchte Urlaubstage an diesem Tag (0, 0,5 oder 1). */
+  /** Vacation days used on this day (0, 0.5 or 1). */
   vacationDays: number;
   warnings: string[];
 }
@@ -75,8 +75,8 @@ function resolveAbsence(list: Absence[]): Absence | undefined {
   const sick = list.find((a) => a.type === 'krank');
   const vacation = list.find((a) => a.type === 'urlaub');
   if (sick && vacation) {
-    // § 5 UrlG: Krankheit im Urlaub unterbricht den Urlaub nur, wenn sie länger als
-    // drei Kalendertage dauert. Sonst bleibt der Tag ein (verbrauchter) Urlaubstag.
+    // § 5 UrlG: illness during vacation interrupts the vacation only if it lasts longer than
+    // three calendar days. Otherwise the day remains a (used) vacation day.
     return absenceLength(sick) > 3 ? sick : vacation;
   }
   for (const type of PRIORITY) {
@@ -114,7 +114,7 @@ export function getDay(ctx: Ctx, date: ISODate): DayInfo {
 
   if (plannedMin > 0) {
     if (free) {
-      // Feiertag an einem Arbeitstag: volle Gutschrift, kein Urlaubsverbrauch.
+      // Public holiday on a working day: full credit, no vacation used.
       holidayCreditMin = plannedMin;
     } else {
       if (shortDay) {
@@ -135,7 +135,7 @@ export function getDay(ctx: Ctx, date: ISODate): DayInfo {
         case 'krank':
         case 'pflege':
         case 'dienstverhinderung':
-          // Füllt den Tag auf das Soll auf (z. B. halber Tag gearbeitet, dann krank).
+          // Fills the day up to the target (e.g. worked half a day, then sick).
           absenceCreditMin = Math.max(0, toWork - workedMin);
           break;
         default:
@@ -209,7 +209,7 @@ export function getDays(ctx: Ctx, from: ISODate, to: ISODate): DayInfo[] {
   return eachDay(from, to).map((d) => getDay(ctx, d));
 }
 
-/** Arbeitstag, der wegen Feiertag oder Betriebsfrei entfällt. */
+/** Working day that is dropped because of a public holiday or a company day off. */
 export function isFreeWorkday(day: DayInfo): boolean {
   return day.plannedMin > 0 && (!!day.holiday || day.companyFree);
 }
@@ -264,7 +264,7 @@ export function summarize(days: DayInfo[]): Summary {
   return s;
 }
 
-/** Kumulierter Zeitsaldo ab Erfassungsbeginn bis einschließlich asOf. */
+/** Cumulative time balance from the tracking start up to and including asOf. */
 export function balanceAt(ctx: Ctx, asOf: ISODate): number {
   const { trackingStart, openingBalanceMin } = ctx.data.settings;
   let balance = openingBalanceMin;
@@ -276,15 +276,15 @@ export function balanceAt(ctx: Ctx, asOf: ISODate): number {
 }
 
 /**
- * Stichtag für „Saldo bis heute“: Ein Arbeitstag, an dem noch nichts gebucht ist,
- * zählt erst ab morgen als Minus – sonst stünde jeden Morgen −8:00 im Saldo.
+ * Reference date for "balance until today": a working day with nothing booked yet only
+ * counts as a deficit from tomorrow on, otherwise the balance would show −8:00 every morning.
  */
 export function balanceDate(ctx: Ctx, today: ISODate): ISODate {
   const day = getDay(ctx, today);
   return day.sollMin > 0 && day.istMin === 0 ? addDays(today, -1) : today;
 }
 
-/** Betroffene Arbeitstage und gutgeschriebene Minuten einer Abwesenheit. */
+/** Affected working days and credited minutes of an absence. */
 export function absenceStats(ctx: Ctx, a: Absence): { workdays: number; creditMin: number } {
   let workdays = 0;
   let creditMin = 0;

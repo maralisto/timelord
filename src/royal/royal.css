@@ -1,12 +1,12 @@
 /*
- * TimeLord Royal – die zweite Version: Rot, Schwarz und Weiß, schräg geschnittene Flächen,
- * Schnipsel-Schrift und viel Bewegung. Gilt nur unter :root[data-design='royal'];
- * das klassische Design in styles.css bleibt unberührt.
+ * TimeLord Royal, the second version: red, black and white, slanted surfaces,
+ * ransom-note lettering and lots of motion. Applies only under :root[data-design='royal'];
+ * the classic design in styles.css stays untouched.
  *
- * Schichten (innerhalb von .rx-app): Hintergrund < Seite < Wischer < Menü < Dialog < Intro.
+ * Layers (inside .rx-app): background < page < wipe < menu < dialog < intro.
  */
 
-/* ------------------------------------------------------------ Bewegungen */
+/* ------------------------------------------------------------ Motion */
 
 @keyframes rx-spin {
   to {
@@ -14,7 +14,7 @@
   }
 }
 
-/* Ruckeln in drei Posen: wirkt wie von Hand animiert. */
+/* Jitter in three poses: looks hand-animated. */
 @keyframes rx-jitter {
   0% {
     transform: rotate(0deg) scale(1);
@@ -187,7 +187,7 @@
   }
 }
 
-/* Seitenwechsel: drei Bahnen fegen von links herein, decken kurz alles zu und ziehen rechts ab. */
+/* Page change: three bands sweep in from the left, briefly cover everything and leave to the right. */
 @keyframes rx-wipe {
   0% {
     transform: translateX(-125%);
@@ -247,12 +247,12 @@
   --rx-side: 310px;
   --rx-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Avenir Next Condensed', sans-serif;
   --rx-label: 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
-  /* Schnappt über das Ziel hinaus und federt zurück. */
+  /* Snaps past the target and springs back. */
   --rx-snap: cubic-bezier(0.2, 1.5, 0.4, 1);
   --rx-out: cubic-bezier(0.16, 1, 0.3, 1);
   --rx-star: polygon(50% 0, 63% 32%, 98% 36%, 71% 56%, 80% 93%, 50% 72%, 19% 90%, 30% 57%, 2% 33%, 38% 33%);
 
-  /* Die Variablen des klassischen Designs, damit nichts in dessen Farben durchscheint. */
+  /* The variables of the classic design, so that none of its colors show through. */
   --bg: var(--rx-red);
   --surface: var(--rx-black);
   --surface-2: #1c1c1c;
@@ -295,7 +295,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Bühne */
+  /* ---------------------------------------------------------- Stage */
 
   .rx-app {
     position: relative;
@@ -313,7 +313,7 @@
     background: radial-gradient(120% 90% at 68% 30%, #f6101f 0%, var(--rx-red) 45%, #b8000d 100%);
   }
 
-  /* Strahlenkranz, der sich langsam dreht. */
+  /* Ring of rays that rotates slowly. */
   .rx-bg-burst {
     position: absolute;
     left: 64%;
@@ -327,7 +327,7 @@
     animation: rx-spin 260s linear infinite;
   }
 
-  /* Rasterpunkte wie im Zeitungsdruck, laufen zur Ecke hin aus. */
+  /* Halftone dots as in newspaper print, fading out towards the corner. */
   .rx-bg-dots {
     position: absolute;
     inset: -13px;
@@ -374,7 +374,7 @@
     animation-delay: -0.9s;
   }
 
-  /* Der Name der Seite, riesig und nur als Umriss, hinter dem Inhalt. */
+  /* The name of the page, huge and outline only, behind the content. */
   .rx-ghost {
     position: absolute;
     right: -1.5vw;
@@ -391,7 +391,7 @@
     animation-delay: var(--rx-enter);
   }
 
-  /* ---------------------------------------------------------- Menü */
+  /* ---------------------------------------------------------- Menu */
 
   .rx-side {
     position: sticky;
@@ -403,7 +403,7 @@
     padding: 20px 0 18px 22px;
   }
 
-  /* Schwarze Fläche mit gezackter Kante, darunter ein weißer Rand. */
+  /* Black surface with a jagged edge, with a white border underneath. */
   .rx-slab {
     position: absolute;
     inset: 0 auto 0 0;
@@ -453,7 +453,7 @@
     animation: rx-slam-left 0.5s var(--rx-out) backwards;
     animation-delay: var(--rx-enter);
 
-    /* Auf Schwarz wären schwarze Schnipsel unsichtbar. */
+    /* On black, black scraps would be invisible. */
     .rx-paper-k {
       background: var(--rx-red);
     }
@@ -552,7 +552,7 @@
       font-size: 1.26em;
     }
 
-    /* Kleiner Stern, der beim Überfahren aufspringt. */
+    /* Small star that pops up on hover. */
     &::before {
       content: '';
       position: absolute;
@@ -579,7 +579,7 @@
       }
     }
 
-    /* Schwarz wird die Schrift erst, wenn die weiße Markierung angekommen ist. */
+    /* The text only turns black once the white highlight has arrived. */
     &.active {
       color: #000;
       transition: color 0s 0.1s;
@@ -642,7 +642,7 @@
     animation-delay: calc(var(--rx-enter) + 520ms);
   }
 
-  /* Datum wie auf einem Abreißkalender. */
+  /* Date as on a tear-off calendar. */
   .rx-date {
     position: relative;
     display: flex;
@@ -728,7 +728,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Seite */
+  /* ---------------------------------------------------------- Page */
 
   .rx-main {
     position: relative;
@@ -744,7 +744,7 @@
     animation: rx-blink 0.5s steps(1) infinite;
   }
 
-  /* Reihenfolge, in der die Teile einer Seite einfliegen. */
+  /* Order in which the parts of a page fly in. */
   .rx-page > :nth-child(2),
   .stats > :nth-child(2) {
     --rx-n: 1;
@@ -788,7 +788,7 @@
       transform-origin: 0 100%;
     }
 
-    /* Untertitel auf schwarzem Streifen. */
+    /* Subtitle on a black strip. */
     p.muted {
       display: block;
       width: fit-content;
@@ -887,9 +887,9 @@
     font-weight: 700;
   }
 
-  /* ---------------------------------------------------------- Karten */
+  /* ---------------------------------------------------------- Cards */
 
-  /* Schwarze Fläche, schief geschnitten; darunter schaut ein weißes Blatt hervor. */
+  /* Black surface, cut at an angle; a white sheet peeks out from underneath. */
   .card {
     position: relative;
     isolation: isolate;
@@ -946,7 +946,7 @@
     margin-bottom: 0;
   }
 
-  /* ---------------------------------------------------------- Kennzahlen */
+  /* ---------------------------------------------------------- Key figures */
 
   .stats {
     gap: 26px 22px;
@@ -1049,7 +1049,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Zeiterfassung */
+  /* ---------------------------------------------------------- Time tracking */
 
   .toolbar {
     gap: 14px 24px;
@@ -1128,7 +1128,7 @@
       background: linear-gradient(100deg, rgb(230 0 18 / 70%), #1c1c1c 60%);
     }
 
-    /* Der heutige Tag bekommt einen weißen Schnipsel. */
+    /* Today gets a white scrap. */
     .day-date {
       width: fit-content;
       margin: -5px 0 0 -8px;
@@ -1204,7 +1204,7 @@
     font-weight: 600;
   }
 
-  /* Projektfarbe als Raute. */
+  /* Project color as a diamond. */
   .dot {
     width: 10px;
     height: 10px;
@@ -1216,7 +1216,7 @@
 
   /* ---------------------------------------------------------- Buttons */
 
-  /* Parallelogramm mit hartem Schlagschatten; beim Überfahren tauschen die Farben. */
+  /* Parallelogram with a hard drop shadow; on hover the colors swap. */
   .btn {
     --face: #fff;
     --ink: #000;
@@ -1300,7 +1300,7 @@
     font-size: 0.84rem;
   }
 
-  /* Auf schwarzen Flächen übernimmt Rot die Rolle des Schattens. */
+  /* On black surfaces, red takes over the role of the shadow. */
   :is(.card, .modal) .btn {
     --under: var(--rx-red);
     --face-hover: var(--rx-red);
@@ -1377,7 +1377,7 @@
     opacity: 0.7;
   }
 
-  /* ---------------------------------------------------------- Badges & Hinweise */
+  /* ---------------------------------------------------------- Badges & notices */
 
   .badge {
     padding: 3px 13px 1px 11px;
@@ -1420,7 +1420,7 @@
     color: #e4e4e4;
   }
 
-  /* Weißer Zettel mit rotem Ausrufezeichen. */
+  /* White slip of paper with a red exclamation mark. */
   .notice {
     position: relative;
     margin-bottom: 30px;
@@ -1517,9 +1517,9 @@
     font-weight: 600;
   }
 
-  /* ---------------------------------------------------------- Formulare */
+  /* ---------------------------------------------------------- Forms */
 
-  /* Weiße Felder mit abgeschnittener Ecke. */
+  /* White fields with a clipped corner. */
   input[type='text'],
   input[type='date'],
   input[type='time'],
@@ -1565,7 +1565,7 @@
     animation: rx-shake 0.3s;
   }
 
-  /* Kästchen: schiefes weißes Quadrat, angekreuzt rot mit Haken bzw. Stern. */
+  /* Checkbox: crooked white square, red with a check mark or star when ticked. */
   .check input,
   .choice input {
     flex: none;
@@ -1602,7 +1602,7 @@
     color: #8a8a8a;
   }
 
-  /* Auswahlliste: die gewählte Zeile wird weiß und rückt nach rechts. */
+  /* Option list: the selected row turns white and shifts to the right. */
   .choice {
     align-items: flex-start;
     gap: 12px;
@@ -1712,7 +1712,7 @@
     }
   }
 
-  /* Vorschau im Abwesenheits-Dialog: weißer Zettel. */
+  /* Preview in the absence dialog: white slip of paper. */
   .preview {
     padding: 13px 22px 12px 16px;
     border-radius: 0;
@@ -1733,7 +1733,7 @@
     background: rgb(0 0 0 / 80%);
     animation: rx-fade 0.14s both;
 
-    /* Roter Streifen, der quer durchs Bild schlägt. */
+    /* Red stripe that slashes across the screen. */
     &::before {
       content: '';
       position: fixed;
@@ -1768,7 +1768,7 @@
       clip-path: polygon(0 8px, 100% 0, calc(100% - 10px) 100%, 8px calc(100% - 6px));
     }
 
-    /* Weißer Rand, ein wenig anders geschnitten als die schwarze Fläche. */
+    /* White border, cut slightly differently from the black surface. */
     &::after {
       inset: -9px -11px -11px -9px;
       z-index: -2;
@@ -1818,7 +1818,7 @@
     font: italic 400 1.3rem var(--rx-display);
   }
 
-  /* ---------------------------------------------------------- Tabellen */
+  /* ---------------------------------------------------------- Tables */
 
   th {
     border-bottom: 3px solid #fff;
@@ -1831,7 +1831,7 @@
     border-bottom: 2px dotted #3a3a3a;
   }
 
-  /* Die Zeile unter dem Zeiger wird weiß, wie der gewählte Eintrag einer Liste. */
+  /* The row under the pointer turns white, like the selected entry of a list. */
   tbody tr:hover {
     td {
       background: #fff;
@@ -1916,14 +1916,14 @@
     }
   }
 
-  /* ---------------------------------------------------------- Berichte */
+  /* ---------------------------------------------------------- Reports */
 
   .report-preview {
     padding: 18px 20px 18px 16px;
     overflow: visible;
   }
 
-  /* ---------------------------------------------------------- Seitenwechsel */
+  /* ---------------------------------------------------------- Page change */
 
   .rx-wipe {
     position: fixed;
@@ -1940,7 +1940,7 @@
     }
   }
 
-  /* Weiß eilt voraus, Rot zieht hinterher, Schwarz deckt zu. */
+  /* White rushes ahead, red trails behind, black covers up. */
   .rx-wipe-white {
     background: #fff;
     animation-delay: -45ms !important;
@@ -2042,7 +2042,7 @@
     animation: rx-stamp 0.28s var(--rx-snap) 0.86s backwards;
   }
 
-  /* ---------------------------------------------------------- Mittlere Fenster */
+  /* ---------------------------------------------------------- Medium windows */
 
   @media (max-width: 1499px) {
     .columns {
@@ -2061,7 +2061,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Niedrige Fenster */
+  /* ---------------------------------------------------------- Short windows */
 
   @media (max-height: 800px) and (min-width: 961px) {
     .rx-side {
@@ -2105,14 +2105,14 @@
     }
   }
 
-  /* ---------------------------------------------------------- Schmale Fenster */
+  /* ---------------------------------------------------------- Narrow windows */
 
   @media (max-width: 960px) {
     .rx-app {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Das Menü wandert als Leiste nach oben. */
+    /* The menu moves to the top as a bar. */
     .rx-side {
       flex-direction: row;
       align-items: center;
@@ -2221,7 +2221,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Weniger Bewegung */
+  /* ---------------------------------------------------------- Reduced motion */
 
   @media (prefers-reduced-motion: reduce) {
     *:not(.rx-clock-hour, .rx-clock-minute),

@@ -3,59 +3,60 @@ import { getDay, type Ctx } from './calc';
 import { addDays, addMonths, addYears, diffDays, eachDay, parts } from './dates';
 
 /*
- * Urlaubskonto nach dem Urlaubsgesetz (UrlG) und dem IT-KV:
+ * Vacation account under the Austrian Urlaubsgesetz (UrlG, Annual Leave Act) and the IT-KV:
  *
- * - § 2 Abs 1 UrlG: 30 Werktage (5 Wochen) je Arbeitsjahr, 36 Werktage (6 Wochen) nach
- *   Vollendung von 25 Dienstjahren. Werktage sind Mo–Sa; bei weniger Arbeitstagen pro
- *   Woche wird aliquot umgerechnet (2-Tage-Woche: 30 × 2/6 = 10 Arbeitstage).
- * - § 2 Abs 2 UrlG: In den ersten sechs Monaten des ersten Arbeitsjahres entsteht der
- *   Anspruch aliquot zur Dienstzeit, danach in voller Höhe; ab dem zweiten Arbeitsjahr
- *   mit Beginn des Arbeitsjahres.
- * - § 2 UrlG: Urlaubsjahr = Arbeitsjahr (ab Eintrittsdatum), sofern nichts anderes vereinbart ist.
- * - § 4 Abs 5 UrlG: Verjährung zwei Jahre nach Ende des Urlaubsjahres, in dem der
- *   Anspruch entstanden ist. Verbraucht wird immer der älteste offene Anspruch zuerst.
- * - § 5 UrlG: Krankheit über drei Kalendertage unterbricht den Urlaub (siehe calc.ts).
- * - IT-KV § 12: +3 Werktage Zusatzurlaub für begünstigte Behinderte.
+ * - § 2 para. 1 UrlG: 30 Werktage (5 weeks) per year of service, 36 Werktage (6 weeks) after
+ *   25 completed years of service. Werktage are Mon–Sat; with fewer working days per week
+ *   the entitlement is converted pro rata (2-day week: 30 × 2/6 = 10 working days).
+ * - § 2 para. 2 UrlG: in the first six months of the first year of service the entitlement
+ *   accrues in proportion to the time served, after that in full; from the second year of
+ *   service on, at the start of that year.
+ * - § 2 UrlG: vacation year = year of service (from the entry date) unless agreed otherwise.
+ * - § 4 para. 5 UrlG: an entitlement expires two years after the end of the vacation year in
+ *   which it arose. The oldest open entitlement is always used up first.
+ * - § 5 UrlG: illness of more than three calendar days interrupts the vacation (see calc.ts).
+ * - IT-KV § 12: +3 Werktage of additional vacation for registered disabled employees
+ *   (begünstigte Behinderte).
  */
 
 export interface VacationYear {
   index: number;
   start: ISODate;
   end: ISODate;
-  /** Letzter Tag, an dem der Anspruch noch verbraucht werden kann. */
+  /** Last day on which the entitlement can still be used. */
   expires: ISODate;
   werktage: number;
-  /** Voller Jahresanspruch in Arbeitstagen. */
+  /** Full annual entitlement in working days. */
   entitledDays: number;
-  /** Zum Stichtag entstandener Anspruch (im ersten Halbjahr aliquot). */
+  /** Entitlement accrued as of the reference date (pro rata in the first half-year). */
   accruedDays: number;
   usedDays: number;
   plannedDays: number;
   expiredDays: number;
   remainingDays: number;
-  /** Urlaubsjahr hat zum Stichtag begonnen. */
+  /** Vacation year has started as of the reference date. */
   started: boolean;
-  /** Stichtag liegt in den ersten sechs Monaten des ersten Arbeitsjahres. */
+  /** Reference date lies within the first six months of the first year of service. */
   aliquot: boolean;
 }
 
 export interface VacationAccount {
   asOf: ISODate;
   years: VacationYear[];
-  /** Durchschnittliche Minuten je Urlaubstag (für die Stundenanzeige). */
+  /** Average minutes per vacation day (for the display in hours). */
   dayMinutes: number;
   accruedTotal: number;
   usedTotal: number;
   expiredTotal: number;
-  /** Resturlaub zum Stichtag. */
+  /** Remaining vacation as of the reference date. */
   remaining: number;
-  /** Bereits eingetragener Urlaub nach dem Stichtag. */
+  /** Vacation already entered for dates after the reference date. */
   planned: number;
-  /** Resturlaub abzüglich des geplanten Urlaubs aus bereits entstandenen Ansprüchen. */
+  /** Remaining vacation minus planned vacation from entitlements that have already accrued. */
   remainingAfterPlanned: number;
-  /** Urlaubstage je Urlaubseintrag. */
+  /** Vacation days per vacation entry. */
   perAbsence: Record<string, number>;
-  /** Nächster drohender Verfall. */
+  /** Next upcoming expiry. */
   nextExpiry?: { date: ISODate; days: number; yearIndex: number };
 }
 
@@ -68,12 +69,12 @@ export function werktageForYear(settings: Settings, index: number): number {
   return base + (settings.disabilityExtraLeave ? 3 : 0);
 }
 
-/** Jahresanspruch in Arbeitstagen für das Urlaubsjahr mit dem gegebenen Index (0 = erstes). */
+/** Annual entitlement in working days for the vacation year with the given index (0 = first). */
 export function entitlementDays(settings: Settings, index: number): number {
   return (werktageForYear(settings, index) * workdaysPerWeek(settings)) / 6;
 }
 
-/** Arbeitsjahr (= Urlaubsjahr), in dem das Datum liegt. Vor dem Eintritt: das erste. */
+/** Year of service (= vacation year) that contains the date. Before the entry date: the first one. */
 export function workYearOf(entryDate: ISODate, date: ISODate): { start: ISODate; end: ISODate } {
   let index = 0;
   while (index < 100 && addYears(entryDate, index + 1) <= date) index++;
@@ -92,7 +93,7 @@ export function computeVacationAccount(ctx: Ctx, asOf: ISODate): VacationAccount
   const { settings, absences } = ctx.data;
   const entry = settings.entryDate;
 
-  // 1) Verbrauch sammeln: pauschaler Altverbrauch + jeder tatsächlich verbrauchte Urlaubstag.
+  // 1) Collect usage: lump-sum earlier usage + every vacation day actually used.
   const events: { date: ISODate; amount: number }[] = [];
   if (settings.vacationUsedBeforeTracking > 0) {
     const dayBefore = addDays(settings.trackingStart, -1);
@@ -112,7 +113,7 @@ export function computeVacationAccount(ctx: Ctx, asOf: ISODate): VacationAccount
   }
   events.sort((x, y) => x.date.localeCompare(y.date));
 
-  // 2) Urlaubsjahre bis zum Stichtag bzw. bis zum letzten eingetragenen Urlaub.
+  // 2) Vacation years up to the reference date or up to the last vacation entered.
   const horizon = events.reduce((max, e) => (e.date > max ? e.date : max), asOf);
   const years: (VacationYear & { allocated: number })[] = [];
   for (let i = 0; i < 100; i++) {
@@ -137,7 +138,7 @@ export function computeVacationAccount(ctx: Ctx, asOf: ISODate): VacationAccount
     });
   }
 
-  // 3) Verbrauch dem ältesten noch nicht verjährten Anspruch zuordnen.
+  // 3) Assign usage to the oldest entitlement that has not yet expired.
   const book = (year: (typeof years)[number], amount: number, date: ISODate) => {
     year.allocated += amount;
     if (date <= asOf) year.usedDays += amount;
@@ -155,13 +156,13 @@ export function computeVacationAccount(ctx: Ctx, asOf: ISODate): VacationAccount
       rest -= take;
     }
     if (rest > EPS) {
-      // Kein Anspruch mehr offen: Vorgriff auf das Urlaubsjahr, in dem der Tag liegt.
+      // No open entitlement left: draw in advance on the vacation year that contains the day.
       const current = [...years].reverse().find((y) => y.start <= ev.date) ?? years[0];
       book(current, rest, ev.date);
     }
   }
 
-  // 4) Stand zum Stichtag.
+  // 4) Status as of the reference date.
   const sixMonths = addMonths(entry, 6);
   for (const year of years) {
     if (!year.started) continue;

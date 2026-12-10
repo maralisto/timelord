@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 
 /**
- * 'classic': das ursprüngliche Design.
- * 'royal':   zweite Version mit schrägen Menüs in Rot, Schwarz und Weiß samt Animationen.
- * 'metro':   dritte Version: Schwarz, große dünne Schrift in Kleinbuchstaben, Kacheln und Drehtür-Übergänge.
- * Alle teilen sich Seiten, Rechenlogik und Datendatei; die Wahl merkt sich der Browser.
+ * 'classic': the original design.
+ * 'royal':   second version with slanted menus in red, black and white, plus animations.
+ * 'metro':   third version: black, large thin lowercase type, tiles and revolving-door transitions.
+ * All of them share pages, calculation logic and data file; the browser remembers the choice.
  */
 export type Design = 'classic' | 'royal' | 'metro';
 
@@ -39,17 +39,17 @@ function readDesign(): Design {
   }
 }
 
-// Schon vor dem ersten Rendern setzen, damit auch der Ladebildschirm im richtigen Design erscheint.
+// Set before the first render so that the loading screen already appears in the right design.
 document.documentElement.dataset.design = readDesign();
 
-/** Auf dieses Design wurde in diesem Fenster gerade umgeschaltet: Sein Intro läuft dann noch einmal. */
+/** The design this window has just switched to: its intro then plays once more. */
 let justSwitched: Design | null = null;
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Das Intro eines Designs läuft einmal je Browser-Sitzung und bei jedem Umschalten auf dieses Design. */
+/** A design's intro plays once per browser session and on every switch to that design. */
 export function shouldPlayIntro(design: Design): boolean {
   if (prefersReducedMotion()) return false;
   if (justSwitched === design) return true;
@@ -65,7 +65,7 @@ export function markIntroPlayed(design: Design): void {
   try {
     sessionStorage.setItem(introKey(design), '1');
   } catch {
-    // Ohne Sitzungsspeicher läuft das Intro eben bei jedem Laden.
+    // Without session storage the intro simply plays on every load.
   }
 }
 
@@ -85,7 +85,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(DESIGN_KEY, next);
     } catch {
-      // Dann gilt die Wahl nur bis zum Neuladen.
+      // In that case the choice only lasts until the next reload.
     }
     setState(next);
   }, []);
@@ -95,7 +95,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', ICONS[design]);
   }, [design]);
 
-  // Umschalten in einem anderen Fenster übernehmen.
+  // Pick up a switch made in another window.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === DESIGN_KEY) setState(readDesign());

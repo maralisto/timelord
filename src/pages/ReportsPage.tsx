@@ -58,7 +58,7 @@ export function ReportsPage() {
     }
   }, [ctx, type, from, to, asOf, projectId, valid]);
 
-  // Vorschau: dasselbe PDF, das auch heruntergeladen wird.
+  // Preview: the same PDF that is also downloaded.
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!report) {

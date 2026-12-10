@@ -7,10 +7,10 @@ import { useStore } from '../store';
 import type { ISODate } from '../types';
 import './metro.css';
 
-/** Dauer des Intros und Zeitpunkt, ab dem es den Blick auf die App freigibt. */
+/** Duration of the intro and the point at which it reveals the app. */
 const INTRO_MS = 1550;
 const INTRO_REVEAL_MS = 1100;
-/** So lange dreht sich die alte Seite weg, bevor die neue hereindreht. */
+/** How long the old page takes to swing away before the new one swings in. */
 const LEAVE_MS = 150;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -21,11 +21,11 @@ export function MetroShell() {
   const route = useRoute();
 
   const [intro, setIntro] = useState(() => shouldPlayIntro('metro'));
-  /** Die gerade sichtbare Seite; folgt `route` erst, wenn die alte weggedreht ist. */
+  /** The page currently visible; follows `route` only once the old one has swung away. */
   const [shown, setShown] = useState(route);
-  /** Zuletzt ging es im Menü nach oben: Die Drehtür läuft dann andersherum. */
+  /** The last move in the menu went upwards: the revolving door then turns the other way. */
   const [back, setBack] = useState(false);
-  /** Verzögerung, mit der die Seitenteile hereindrehen (nach dem Intro). */
+  /** Delay with which the parts of the page swing in (after the intro). */
   const [enter, setEnter] = useState(intro ? INTRO_REVEAL_MS : 0);
 
   const routeIndex = ROUTES.findIndex((r) => r.id === route);
@@ -55,7 +55,7 @@ export function MetroShell() {
     return () => clearTimeout(timer);
   }, [leaving, route, routeIndex, shownIndex]);
 
-  // Die Laufschrift hinter der Seite rückt so weit, dass der gewählte Bereich vorne steht.
+  // The marquee behind the page shifts far enough for the selected section to be at the front.
   const twistRef = useRef<HTMLDivElement>(null);
   const [twistX, setTwistX] = useState(0);
   useLayoutEffect(() => {
@@ -69,7 +69,7 @@ export function MetroShell() {
     return () => window.removeEventListener('resize', measure);
   }, [route]);
 
-  // In schmalen Fenstern ist das Menü eine waagrechte Leiste: Der gewählte Punkt rückt nach vorne.
+  // In narrow windows the menu is a horizontal bar: the selected item moves to the front.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = navRef.current;
@@ -166,7 +166,7 @@ const clockTime = () => {
   return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 };
 
-/** Uhrzeit und Datum wie auf einem Sperrbildschirm; die Uhrzeit läuft mit. */
+/** Time and date as on a lock screen; the time keeps running. */
 function Now({ today }: { today: ISODate }) {
   const [time, setTime] = useState(clockTime);
   useEffect(() => {
@@ -191,13 +191,13 @@ function Now({ today }: { today: ISODate }) {
   );
 }
 
-/** Kachel mit Zeigern, die die echte Uhrzeit zeigen. */
+/** Tile with hands that show the actual time. */
 function ClockTile() {
   const [start] = useState(() => {
     const now = new Date();
     return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   });
-  // Negative Verzögerung = die Animation ist beim Start schon so weit wie die Uhrzeit.
+  // Negative delay = at start, the animation is already as far along as the time of day.
   return (
     <svg className="mx-clock" viewBox="0 0 48 48" aria-hidden="true">
       <circle cx="24" cy="24" r="14" />
@@ -207,7 +207,7 @@ function ClockTile() {
   );
 }
 
-/** Fünf Punkte, die durchs Bild ziehen: Es wird gearbeitet, Dauer unbekannt. */
+/** Five dots travelling across the screen: work in progress, duration unknown. */
 function Dots() {
   return (
     <span className="mx-dots" aria-hidden="true">

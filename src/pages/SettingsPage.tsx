@@ -9,7 +9,7 @@ import { useStore } from '../store';
 import type { Dec2431Mode, Settings } from '../types';
 import { Field, PageHead } from '../ui';
 
-/** Textfeld, das erst beim Verlassen übernimmt; onCommit meldet, ob die Eingabe gültig war. */
+/** Text field that only commits on blur; onCommit reports whether the input was valid. */
 function CommitInput({
   value,
   onCommit,

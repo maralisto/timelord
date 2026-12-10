@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-/** Deterministischer Pseudozufall, damit ein Wort bei jedem Rendern gleich aussieht. */
+/** Deterministic pseudo-randomness so that a word looks the same on every render. */
 function rand(seed: number): number {
   let x = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b);
   x ^= x >>> 13;
@@ -9,14 +9,14 @@ function rand(seed: number): number {
   return (x >>> 0) / 4294967296;
 }
 
-/** Hintergrund je Buchstabe: weißer Schnipsel, schwarzer Schnipsel oder freigestellt. */
+/** Background per letter: white scrap, black scrap or no background. */
 const PAPERS = ['w', 'k', 'n'] as const;
 const FONT_COUNT = 5;
 
 /**
- * Schrift wie aus Zeitungen ausgeschnitten: jeder Buchstabe mit eigener Schriftart,
- * Größe, Neigung und eigenem Papier. Rein dekorativ; der Text selbst gehört ins aria-label
- * des umgebenden Elements.
+ * Lettering as if cut out of newspapers: every letter with its own typeface, size, tilt
+ * and its own paper. Purely decorative; the text itself belongs in the aria-label
+ * of the surrounding element.
  */
 export function Ransom({ text }: { text: string }) {
   let index = 0;
@@ -31,7 +31,7 @@ export function Ransom({ text }: { text: string }) {
             const i = index++;
             const seed = ch.codePointAt(0)! * 31 + i * 977 + text.length;
             let paper: string = i === 0 ? 'w' : PAPERS[Math.floor(rand(seed) * PAPERS.length)];
-            // Zwei gleiche Schnipsel nebeneinander wirken wie ein Balken.
+            // Two identical scraps next to each other look like a bar.
             if (paper === lastPaper && paper !== 'n') paper = paper === 'w' ? 'k' : 'w';
             lastPaper = paper;
             const font = Math.floor(rand(seed + 1) * FONT_COUNT);
@@ -54,7 +54,7 @@ export function Ransom({ text }: { text: string }) {
   );
 }
 
-/** Fünfzackiger, leicht schiefer Stern – wie mit der Schere geschnitten. */
+/** Five-pointed, slightly crooked star, as if cut with scissors. */
 export function Star({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">

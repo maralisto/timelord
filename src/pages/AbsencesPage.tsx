@@ -19,7 +19,7 @@ export function AbsencesPage() {
   const workYear = workYearOf(data.settings.entryDate, today);
   const calendarYear = { start: iso(parts(today).y, 1, 1), end: iso(parts(today).y, 12, 31) };
 
-  // Krankenstand in einem Zeitraum: betroffene Arbeitstage und Kalendertage.
+  // Sick leave in a period: affected working days and calendar days.
   const sickIn = (from: ISODate, to: ISODate) => {
     const calendarDays = sick.reduce((sum, a) => {
       const start = a.from < from ? from : a.from;

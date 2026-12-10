@@ -1,93 +1,107 @@
 # TimeLord
 
-Zeiterfassung, Urlaub und Krankenstand für ein österreichisches Dienstverhältnis nach IT-KV.
-Läuft lokal als Mac-App oder im Browser, die Daten bleiben auf dem eigenen Rechner.
+[![6/6 Pure Vibes | Vibescale](https://vibescale.github.io/badge-bar/6.svg)](https://vibescale.github.io/#6)
 
-## Starten
+English | [Deutsch](README.de.md)
 
-### Als App (ohne Terminal)
+Time tracking, vacation and sick leave for an Austrian employment contract under the IT-KV, the collective agreement for the IT sector.
+Runs locally as a Mac app or in the browser; the data stays on your own machine. The user interface is in German.
 
-```sh
-npm install           # nur beim ersten Mal
-npm run app:install   # baut TimeLord.app und kopiert sie nach /Applications
-```
+## Getting started
 
-Danach TimeLord wie jede andere App öffnen und bei Bedarf im Dock behalten (Rechtsklick auf das Symbol → Optionen → Im Dock behalten). Nach Änderungen am Quelltext `npm run app:install` erneut ausführen, vorher TimeLord beenden.
-
-`npm run app:build` baut die App nur nach `release/TimeLord-darwin-arm64/TimeLord.app`, ohne sie zu installieren.
-
-### Im Browser
-
-Doppelklick auf `TimeLord.command` im Finder, oder im Terminal:
+### As an app (no terminal)
 
 ```sh
-npm start     # baut die Oberfläche und öffnet http://localhost:4780
+npm install           # first time only
+npm run app:install   # builds TimeLord.app and copies it to /Applications
 ```
 
-Das Terminalfenster muss offen bleiben, solange TimeLord im Browser benutzt wird. App und Browser arbeiten auf derselben Datendatei.
+Then open TimeLord like any other app and keep it in the Dock if you like (right-click the icon → Options → Keep in Dock). After changing the source code, quit TimeLord and run `npm run app:install` again.
 
-## Funktionen
+`npm run app:build` only builds the app into `release/TimeLord-darwin-arm64/TimeLord.app` without installing it.
 
-- **Zeiterfassung:** Buchungen mit Beginn, Ende, Pause und Projekt; Soll/Ist je Tag, Woche und Monat; laufender Zeitsaldo.
-- **Urlaub:** Urlaubskonto je Urlaubsjahr mit Anspruch, Verbrauch, geplantem Urlaub, Rest und Verjährung.
-- **Krankenstand** und weitere Abwesenheiten: Pflegefreistellung, Dienstverhinderung (IT-KV § 10), Zeitausgleich.
-- **Berichte als PDF:** Arbeitszeitnachweis, Projektbericht, Urlaubskonto, Abwesenheiten.
+### In the browser
 
-## Drei Designs
+Double-click `TimeLord.command` in Finder, or in the terminal:
 
-TimeLord gibt es in drei Aufmachungen, die sich Seiten, Rechenlogik und Datendatei teilen:
+```sh
+npm start     # builds the UI and opens http://localhost:4780
+```
 
-- **Klassisch:** ruhig und sachlich, mit hellem und dunklem Modus.
-- **Royal:** Rot, Schwarz und Weiß mit schräg geschnittenen Menüs, Schnipsel-Schrift und Animationen (Intro, Seitenwechsel, gleitende Menümarkierung, einfliegende Karten und Dialoge).
-- **Metro:** Schwarz mit Magenta, angelehnt an den Zune HD und Microsofts Metro-Designsprache: große, dünne Schrift in Kleinbuchstaben, die am Fensterrand angeschnitten sein darf, Kacheln statt Karten, runde Symbol-Buttons, Schalter statt Kästchen und Animationen (Intro, Seitenwechsel als Drehtür um die linke Fensterkante, Laufschrift mit den Bereichsnamen, herunterklappende Dialoge).
+The terminal window has to stay open for as long as TimeLord is used in the browser. App and browser work on the same data file.
 
-Umschalten: im klassischen Design über „Royal-Design“ bzw. „Metro-Design“ unten in der Seitenleiste, im Royal- und im Metro-Design über die Umschalter unten im Menü, oder jeweils in den Einstellungen unter „Design“. Die Wahl merken sich App und Browser jeweils für sich. Wer im Betriebssystem „Bewegung reduzieren“ eingestellt hat, sieht Royal und Metro ohne Animationen.
+## Features
 
-## Daten
+- **Time tracking:** entries with start, end, break and project; target and actual hours per day, week and month; running time balance.
+- **Vacation:** vacation account per vacation year with entitlement, days used, planned vacation, remainder and expiry.
+- **Sick leave** and other absences: care leave (Pflegefreistellung), paid leave for personal reasons (Dienstverhinderung, IT-KV § 10), time off in lieu (Zeitausgleich).
+- **PDF reports:** timesheet, project report, vacation account, absences.
 
-| Pfad | Inhalt |
+## Three designs
+
+TimeLord comes in three looks that share pages, calculation logic and data file:
+
+- **Classic:** calm and plain, with a light and a dark mode.
+- **Royal:** red, black and white with slanted menus, ransom-note lettering and animations (intro, page transitions, a gliding menu highlight, cards and dialogs that fly in).
+- **Metro:** black with magenta, modeled on the Zune HD and Microsoft's Metro design language: large, thin lowercase type that may be cut off at the window edge, tiles instead of cards, round icon buttons, switches instead of checkboxes, and animations (intro, page transitions as a revolving door around the left window edge, a marquee with the section names, dialogs that fold down).
+
+Switching: in the classic design via "Royal-Design" or "Metro-Design" at the bottom of the sidebar, in the Royal and Metro designs via the switchers at the bottom of the menu, or in any design in the settings under "Design". App and browser each remember the choice separately. If "Reduce motion" is turned on in the operating system, Royal and Metro appear without animations.
+
+## Data
+
+| Path | Contents |
 | --- | --- |
-| `data/timelord.json` | alle Buchungen, Abwesenheiten, Projekte und Einstellungen |
-| `data/backups/` | automatische Tagessicherungen der letzten 30 Tage |
+| `data/timelord.json` | all entries, absences, projects and settings |
+| `data/backups/` | automatic daily backups of the last 30 days |
 
-Der Ordner `data/` steht in `.gitignore`. Eine Sicherung lässt sich auch in den Einstellungen herunterladen und wieder einspielen.
+The `data/` folder is listed in `.gitignore`. A backup can also be downloaded and restored in the settings.
 
-Die App benutzt den Ordner `data/` des Projekts, aus dem sie gebaut wurde – die Daten liegen also nicht in der App selbst. Wird das Projekt verschoben, fragt die App beim nächsten Start nach dem neuen Ort. Im Menü „TimeLord“ gibt es dazu „Datenordner im Finder zeigen“ und „Datenordner wählen …“. Ihre eigenen Einstellungen (gewählter Datenordner, Fenstergröße) merkt sich die App in `~/Library/Application Support/TimeLord/config.json`.
+The app uses the `data/` folder of the project it was built from, so the data does not live inside the app itself. If the project is moved, the app asks for the new location on its next start. The "TimeLord" menu offers "Datenordner im Finder zeigen" (show data folder in Finder) and "Datenordner wählen …" (choose data folder) for this. The app keeps its own settings (chosen data folder, window size) in `~/Library/Application Support/TimeLord/config.json`.
 
-## Wie gerechnet wird
+## How things are calculated
 
-Voreingestellt ist: Eintritt 1.5.2025, Teilzeit Donnerstag und Freitag je 8 Stunden. Alles davon lässt sich in den Einstellungen ändern.
+The defaults are: entry date 1 May 2025, part-time Thursday and Friday at 8 hours each. All of this can be changed in the settings.
 
-| Thema | Regel | Grundlage |
+| Topic | Rule | Basis |
 | --- | --- | --- |
-| Feiertage | 13 gesetzliche Feiertage; fällt einer auf einen Arbeitstag, werden die Soll-Stunden gutgeschrieben. Der Karfreitag ist kein Feiertag. | § 7 ARG |
-| 24.12. und 31.12. | Normalarbeitszeit endet um 12:00; die Zeit danach wird gutgeschrieben. Alternativ einstellbar: ganztägig frei oder normaler Arbeitstag. | IT-KV § 4 I Abs 3 |
-| Urlaubsausmaß | 30 Werktage je Arbeitsjahr, nach 25 Dienstjahren 36; umgerechnet auf die Arbeitstage pro Woche (2 Tage/Woche = 10 Arbeitstage). | § 2 Abs 1 UrlG |
-| Entstehen | In den ersten 6 Monaten des ersten Arbeitsjahres anteilig, danach voll; ab dem zweiten Arbeitsjahr mit dessen Beginn. | § 2 Abs 2 UrlG |
-| Urlaubsjahr | Arbeitsjahr ab dem Eintrittsdatum. | § 2 UrlG |
-| Verbrauch | Nur Arbeitstage laut Wochenplan, Feiertage ausgenommen; ältester Anspruch zuerst. | |
-| Verjährung | Zwei Jahre nach Ende des Urlaubsjahres, in dem der Anspruch entstanden ist. | § 4 Abs 5 UrlG |
-| Krankheit im Urlaub | Dauert sie länger als drei Kalendertage, zählen die Krankheitstage nicht als Urlaub. | § 5 UrlG |
-| Zusatzurlaub | +3 Werktage für begünstigte Behinderte (einstellbar). | IT-KV § 12 |
-| Hinweise beim Buchen | Mehr als 6 Stunden ohne 30 Minuten Pause; mehr als 10 bzw. 12 Stunden pro Tag. | §§ 9, 11 AZG, IT-KV § 4 II |
+| Public holidays | 13 statutory public holidays; if one falls on a working day, the target hours are credited. Good Friday is not a public holiday. | § 7 ARG |
+| 24 Dec and 31 Dec | Normal working time ends at 12:00; the time after that is credited. Alternatively configurable: off all day or a regular working day. | IT-KV § 4 I para. 3 |
+| Vacation entitlement | 30 Werktage per year of service, 36 after 25 years of service; converted to the working days per week (2 days/week = 10 working days). | § 2 para. 1 UrlG |
+| Accrual | Pro rata during the first 6 months of the first year of service, in full after that; from the second year of service on, at the start of that year. | § 2 para. 2 UrlG |
+| Vacation year | Year of service, counted from the entry date. | § 2 UrlG |
+| Usage | Only working days per the weekly schedule, public holidays excluded; oldest entitlement first. | |
+| Expiry | Two years after the end of the vacation year in which the entitlement arose. | § 4 para. 5 UrlG |
+| Illness during vacation | If it lasts longer than three calendar days, the sick days do not count as vacation. | § 5 UrlG |
+| Additional vacation | +3 Werktage for registered disabled employees (begünstigte Behinderte), configurable. | IT-KV § 12 |
+| Warnings when booking | More than 6 hours without a 30-minute break; more than 10 or 12 hours per day. | §§ 9, 11 AZG, IT-KV § 4 II |
 
-Die IT-KV-Angaben stammen aus der Fassung mit Stand 1.1.2026. TimeLord rechnet keine Entgelte oder Zuschläge und ersetzt keine Auskunft von Lohnverrechnung, Arbeiterkammer oder Gewerkschaft.
+Terms and abbreviations:
 
-Nicht abgebildet: Wechsel des Arbeitszeitmodells im laufenden Dienstverhältnis (der Wochenplan gilt für den gesamten Zeitraum) und die Umstellung des Urlaubsjahres auf das Kalenderjahr.
+- **Werktage:** the days Monday to Saturday, which is how Austrian law counts vacation (30 Werktage = 5 weeks).
+- **ARG:** Arbeitsruhegesetz, the Austrian act on rest periods and public holidays.
+- **UrlG:** Urlaubsgesetz, the Austrian act on annual leave.
+- **AZG:** Arbeitszeitgesetz, the Austrian act on working time.
+- **IT-KV:** the Austrian collective agreement for employees of IT service companies.
 
-## Entwicklung
+The IT-KV details are taken from the version in force on 1 January 2026. TimeLord does not calculate pay or supplements and is no substitute for advice from payroll, the Chamber of Labour (Arbeiterkammer) or a trade union.
+
+Not covered: a change of working-time model during the employment (the weekly schedule applies to the entire period) and switching the vacation year to the calendar year.
+
+## Development
 
 ```sh
-npm run dev         # Entwicklungsserver auf http://localhost:4781
-npm run app         # App aus dem Quellstand starten, ohne sie zu paketieren
-npm test            # Tests für Feiertage, Soll/Ist, Urlaubskonto und PDF-Erzeugung
+npm run dev         # development server on http://localhost:4781
+npm run app         # run the app from source without packaging it
+npm test            # tests for public holidays, target/actual, vacation account and PDF generation
 npm run typecheck
 ```
 
-Das Royal-Design liegt in `src/royal/` (`RoyalShell.tsx` für Menü, Intro und Seitenwechsel, `royal.css` für alles unter `:root[data-design='royal']`), das Metro-Design nach demselben Muster in `src/metro/` (`MetroShell.tsx`, `metro.css` für alles unter `:root[data-design='metro']`); welches Design gilt, verwaltet `src/design.tsx`.
+The Royal design lives in `src/royal/` (`RoyalShell.tsx` for menu, intro and page transitions, `royal.css` for everything under `:root[data-design='royal']`), the Metro design follows the same pattern in `src/metro/` (`MetroShell.tsx`, `metro.css` for everything under `:root[data-design='metro']`); `src/design.tsx` manages which design is active.
 
-Die Rechenlogik liegt in `src/lib/` (`calc.ts` für die Tagesbewertung, `vacation.ts` für das Urlaubskonto, `holidays.ts` für die Feiertage). Die Datendatei liest und schreibt `server/dataStore.ts`; im Browser hängt sie über ein kleines Vite-Plugin (`server/dataApi.ts`) an `/api/data`, in der App beantwortet der Electron-Hauptprozess (`electron/main.ts`) dieselben Anfragen direkt, ohne lokalen Server. `scripts/build-app.ts` paketiert die App samt Symbol (`electron/icon.svg`). Mit `TIMELORD_DATA_DIR=/anderer/pfad` lässt sich ein anderer Datenordner verwenden, etwa zum Ausprobieren.
+The calculation logic lives in `src/lib/` (`calc.ts` for evaluating a day, `vacation.ts` for the vacation account, `holidays.ts` for the public holidays). `server/dataStore.ts` reads and writes the data file; in the browser it is attached to `/api/data` through a small Vite plugin (`server/dataApi.ts`), in the app the Electron main process (`electron/main.ts`) answers the same requests directly, without a local server. `scripts/build-app.ts` packages the app including its icon (`electron/icon.svg`). `TIMELORD_DATA_DIR=/some/other/path` selects a different data folder, for example for trying things out.
 
-## Lizenz
+Code comments are in English; UI text and test names are in German.
 
-MIT, siehe [LICENSE](LICENSE).
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,7 +1,7 @@
 /**
- * Hauptprozess der Desktop-App: zeigt die gebaute Oberfläche (dist/) in einem eigenen Fenster
- * und beantwortet deren Anfragen an /api/data direkt aus dem Datenordner – ohne lokalen Server
- * und ohne Terminal.
+ * Main process of the desktop app: shows the built UI (dist/) in its own window and answers
+ * its requests to /api/data straight from the data folder, without a local server or a
+ * terminal.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,12 +14,12 @@ const APP_URL = `${SCHEME}://app/`;
 
 app.setName('TimeLord');
 
-// Wie http(s) behandeln, damit fetch(), localStorage und Modul-Skripte wie im Browser funktionieren.
+// Treat like http(s) so that fetch(), localStorage and module scripts work as they do in a browser.
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
 
-/** Was sich die App selbst merkt, in ~/Library/Application Support/TimeLord/config.json. */
+/** What the app itself remembers, in ~/Library/Application Support/TimeLord/config.json. */
 interface AppConfig {
   dataDir?: string;
   window?: { width: number; height: number };
@@ -43,7 +43,7 @@ function updateConfig(patch: AppConfig) {
 let dataDir = '';
 const store = createDataStore(() => dataDir);
 
-/** Der Datenordner des Projekts, aus dem die App gebaut wurde (legt scripts/build-app.ts ab). */
+/** The data folder of the project the app was built from (stored by scripts/build-app.ts). */
 function dataDirFromBuild(): string | undefined {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf8')) as {
@@ -56,9 +56,9 @@ function dataDirFromBuild(): string | undefined {
 }
 
 /**
- * Reihenfolge: TIMELORD_DATA_DIR, dann der in der App gewählte Ordner, dann data/ im Projekt,
- * sonst ein eigener Ordner neben config.json. `expected` heißt: In diesem Ordner liegen schon
- * Daten, er muss also vorhanden sein.
+ * Order: TIMELORD_DATA_DIR, then the folder chosen in the app, then data/ in the project,
+ * otherwise a folder of its own next to config.json. `expected` means: this folder already
+ * holds data, so it has to exist.
  */
 function resolveDataDir(): { dir: string; expected: boolean } {
   if (process.env.TIMELORD_DATA_DIR) return { dir: path.resolve(process.env.TIMELORD_DATA_DIR), expected: false };
@@ -82,8 +82,8 @@ async function pickDataDir(): Promise<string | undefined> {
 }
 
 /**
- * Legt den Datenordner fest. Fehlt ein Ordner, in dem schon Daten liegen müssten, fragt die App
- * nach, statt stillschweigend mit einem leeren Datenbestand neu anzufangen.
+ * Determines the data folder. If a folder that should already hold data is missing, the app
+ * asks instead of silently starting over with an empty data set.
  */
 async function initDataDir(): Promise<boolean> {
   const { dir, expected } = resolveDataDir();
@@ -112,7 +112,7 @@ async function changeDataDir() {
   if (!picked || picked === dataDir) return;
   dataDir = picked;
   updateConfig({ dataDir: picked });
-  // Neu laden, damit die Oberfläche die Daten aus dem neuen Ordner holt.
+  // Reload so that the UI fetches the data from the new folder.
   BrowserWindow.getAllWindows()[0]?.reload();
 }
 
@@ -133,13 +133,13 @@ async function handleRequest(request: Request): Promise<Response> {
     return json({ status: 405, body: { error: 'Methode nicht erlaubt' } });
   }
 
-  // Alles andere ist die gebaute Oberfläche.
+  // Everything else is the built UI.
   const root = path.join(app.getAppPath(), 'dist');
   try {
     const file = path.join(root, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
     if (file.startsWith(root + path.sep)) return await net.fetch(pathToFileURL(file).toString());
   } catch {
-    // Datei fehlt oder der Pfad ist ungültig.
+    // File is missing or the path is invalid.
   }
   return new Response('Nicht gefunden', { status: 404 });
 }
@@ -159,7 +159,7 @@ function createWindow() {
     updateConfig({ window: { width, height } });
   });
 
-  // Das Fenster zeigt nur TimeLord selbst: keine weiteren Fenster, keine fremden Seiten.
+  // The window shows only TimeLord itself: no further windows, no external pages.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(APP_URL)) event.preventDefault();
@@ -221,7 +221,7 @@ function buildMenu(): Menu {
   return Menu.buildFromTemplate(template);
 }
 
-// Ein-Fenster-App: Mit dem Fenster endet auch die App.
+// Single-window app: closing the window quits the app.
 app.on('window-all-closed', () => app.quit());
 
 void app.whenReady().then(async () => {

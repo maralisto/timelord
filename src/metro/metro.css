@@ -1,13 +1,13 @@
 /*
- * TimeLord Metro – die dritte Version: Schwarz, Schrift statt Rahmen. Große, dünne Kleinbuchstaben,
- * die am Fensterrand abgeschnitten sein dürfen, Kacheln in der Akzentfarbe und Seiten, die sich wie
- * eine Drehtür um die linke Fensterkante drehen. Gilt nur unter :root[data-design='metro'];
- * das klassische Design in styles.css bleibt unberührt.
+ * TimeLord Metro, the third version: black, type instead of borders. Large, thin lowercase letters
+ * that may be cut off at the window edge, tiles in the accent color and pages that turn around the
+ * left window edge like a revolving door. Applies only under :root[data-design='metro'];
+ * the classic design in styles.css stays untouched.
  *
- * Schichten (innerhalb von .mx-app): Laufschrift < Seite < Menü < Dialog < Intro.
+ * Layers (inside .mx-app): marquee < page < menu < dialog < intro.
  */
 
-/* ------------------------------------------------------------ Bewegungen */
+/* ------------------------------------------------------------ Motion */
 
 @keyframes mx-spin {
   to {
@@ -15,7 +15,7 @@
   }
 }
 
-/* Drehtür: Die Teile hängen an der linken Fensterkante und schwingen herein bzw. hinaus. */
+/* Revolving door: the parts hang on the left window edge and swing in or out. */
 @keyframes mx-turn-in {
   from {
     opacity: 0;
@@ -82,7 +82,7 @@
   }
 }
 
-/* Dialog: klappt von der oberen Fensterkante herunter. */
+/* Dialog: folds down from the top window edge. */
 @keyframes mx-swivel-in {
   from {
     opacity: 0;
@@ -99,7 +99,7 @@
   }
 }
 
-/* Ein Punkt schießt herein, bummelt durch die Mitte und schießt wieder hinaus. */
+/* A dot shoots in, dawdles through the middle and shoots out again. */
 @keyframes mx-dot {
   0% {
     left: -3%;
@@ -136,7 +136,7 @@
 /* ------------------------------------------------------------ Design */
 
 :root[data-design='metro'] {
-  /* Magenta für Schrift und Markierungen auf Schwarz; die Füllfarbe ist dunkler und trägt weiße Schrift. */
+  /* Magenta for text and highlights on black; the fill color is darker and carries white text. */
   --mx-accent: #ec008c;
   --mx-accent-fill: #d80073;
   --mx-orange: #f58220;
@@ -146,17 +146,17 @@
   --mx-chrome: #1f1f1f;
   --mx-dim: #6e6e6e;
   --mx-subtle: #9a9a9a;
-  /* Farbe der Fläche, auf der ein Element liegt (für Lücken und Aussparungen). */
+  /* Color of the surface an element sits on (for gaps and cut-outs). */
   --mx-back: #000;
   --mx-side: 300px;
   --mx-gutter: 56px;
-  /* Abstand des Seiteninhalts von der linken Fensterkante: dort hängt die Drehtür. */
+  /* Distance of the page content from the left window edge, where the revolving door is hinged. */
   --mx-hinge: calc(var(--mx-side) + var(--mx-gutter));
   --mx-font: 'Segoe UI', 'Segoe WP', Selawik, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  /* Bremst hart ab und läuft lange aus. */
+  /* Brakes hard and eases out for a long time. */
   --mx-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
 
-  /* Die Variablen des klassischen Designs, damit nichts in dessen Farben durchscheint. */
+  /* The variables of the classic design, so that none of its colors show through. */
   --bg: #000;
   --surface: #000;
   --surface-2: var(--mx-chrome);
@@ -228,7 +228,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Bühne */
+  /* ---------------------------------------------------------- Stage */
 
   .mx-app {
     position: relative;
@@ -236,13 +236,13 @@
     display: grid;
     grid-template-columns: var(--mx-side) minmax(0, 1fr);
     min-height: 100%;
-    /* Was beim Hereindrehen über den rechten Rand ragt, soll keinen Rollbalken auslösen. */
+    /* Whatever sticks out past the right edge while swinging in must not trigger a scrollbar. */
     overflow-x: clip;
   }
 
   /*
-   * Laufschrift: die Namen aller Bereiche, riesig und am oberen Rand angeschnitten. Der gewählte
-   * steht vorne, die nächsten laufen rechts aus dem Fenster.
+   * Marquee: the names of all sections, huge and cut off at the top edge. The selected one is at
+   * the front, the next ones run out of the window on the right.
    */
   .mx-twist {
     position: absolute;
@@ -282,7 +282,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Menü */
+  /* ---------------------------------------------------------- Menu */
 
   .mx-side {
     position: sticky;
@@ -294,7 +294,7 @@
     padding: 30px 12px 24px 34px;
   }
 
-  /* Kachel im Verlauf von Magenta nach Orange. */
+  /* Tile with a gradient from magenta to orange. */
   .mx-brand {
     display: block;
     flex: none;
@@ -339,7 +339,7 @@
     animation: mx-spin 3600s linear infinite;
   }
 
-  /* Der gewählte Punkt ist weiß, alle anderen treten zurück. */
+  /* The selected item is white, all others recede. */
   .mx-menu {
     position: relative;
     display: flex;
@@ -369,7 +369,7 @@
         text-decoration: none;
       }
 
-      /* Gibt beim Drücken nach. */
+      /* Gives way when pressed. */
       &:active {
         scale: 0.96;
       }
@@ -459,7 +459,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Seite */
+  /* ---------------------------------------------------------- Page */
 
   .mx-main {
     position: relative;
@@ -527,7 +527,7 @@
     }
   }
 
-  /* Reihenfolge, in der die Teile einer Seite hereindrehen. */
+  /* Order in which the parts of a page swing in. */
   .mx-page > :nth-child(2) {
     --mx-n: 1;
   }
@@ -568,14 +568,14 @@
     --mx-t: 4;
   }
 
-  /* Dialoge liegen ebenfalls in der Seite, gehören aber nicht zur Drehtür. */
+  /* Dialogs also live inside the page but are not part of the revolving door. */
   .mx-page > :not(.backdrop) {
     transform-origin: calc(-1 * var(--mx-hinge)) 50%;
     animation: mx-turn-in 0.55s var(--mx-ease) backwards;
     animation-delay: calc(var(--mx-enter) + var(--mx-n, 0) * 60ms);
   }
 
-  /* Die Kacheln drehen einzeln herein, nicht als Block. */
+  /* The tiles swing in one by one, not as a block. */
   .mx-page > .stats {
     animation: none;
   }
@@ -585,13 +585,13 @@
     animation-name: mx-turn-in-back;
   }
 
-  /* Kleiner Name der App über dem großen Titel der Seite. */
+  /* Small app name above the large page title. */
   .page-head {
     align-items: flex-start;
     gap: 18px 32px;
     margin-bottom: 36px;
 
-    /* Ein langer Untertitel bricht um, statt die Aktionen in die nächste Zeile zu schieben. */
+    /* A long subtitle wraps instead of pushing the actions onto the next line. */
     > div:first-child {
       flex: 1 1 300px;
       min-width: 0;
@@ -627,9 +627,9 @@
     text-transform: lowercase;
   }
 
-  /* ---------------------------------------------------------- Bereiche */
+  /* ---------------------------------------------------------- Sections */
 
-  /* Keine Karten: Der Inhalt steht frei auf Schwarz, gegliedert durch Überschriften und Abstand. */
+  /* No cards: the content sits directly on black, structured by headings and spacing. */
   .card {
     margin-bottom: 44px;
     padding: 0;
@@ -655,7 +655,7 @@
     margin-bottom: 0;
   }
 
-  /* ---------------------------------------------------------- Kacheln */
+  /* ---------------------------------------------------------- Tiles */
 
   .stats {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -663,7 +663,7 @@
     margin-bottom: 44px;
   }
 
-  /* Wert groß oben, Name der Kachel klein unten links. */
+  /* Value large at the top, tile name small at the bottom left. */
   .stat {
     container-type: inline-size;
     display: flex;
@@ -677,7 +677,7 @@
     animation: mx-turn-in 0.55s var(--mx-ease) backwards;
     animation-delay: calc(var(--mx-enter) + 60ms + var(--mx-t, 0) * 55ms);
 
-    /* Die Farbe der Kachel trägt die Aussage: Minus rot, Plus und erreichtes Soll grün. */
+    /* The tile color carries the message: deficit red, surplus and reached target green. */
     &:has(.tone-neg) {
       background: var(--mx-red);
     }
@@ -691,7 +691,7 @@
     order: 1;
     margin: 0 0 6px -0.03em;
     color: #fff;
-    /* Die Schrift richtet sich nach der Breite der Kachel, damit der Wert in eine Zeile passt. */
+    /* The font size follows the tile width so that the value fits on one line. */
     font: 200 clamp(1.9rem, 22cqw, 2.6rem) / 1.08 var(--mx-font);
     letter-spacing: -0.03em;
     white-space: normal;
@@ -740,7 +740,7 @@
     animation-delay: calc(var(--mx-enter) + 420ms);
   }
 
-  /* ---------------------------------------------------------- Zeiterfassung */
+  /* ---------------------------------------------------------- Time tracking */
 
   .toolbar {
     gap: 14px 28px;
@@ -789,7 +789,7 @@
     }
   }
 
-  /* Zeilen ohne Trennlinien; die Zeile unter dem Zeiger hebt sich leicht ab. */
+  /* Rows without dividers; the row under the pointer stands out slightly. */
   .day {
     grid-template-columns: 70px minmax(0, 1fr) auto 34px;
     gap: 16px;
@@ -803,7 +803,7 @@
     }
   }
 
-  /* Heute: in der Akzentfarbe, wie das gerade laufende Stück in einer Liste. */
+  /* Today: in the accent color, like the track currently playing in a list. */
   .day-today {
     background: none;
     box-shadow: none;
@@ -838,7 +838,7 @@
     font-size: 0.95rem;
   }
 
-  /* Ob die Anmerkung Platz hat, entscheidet hier die Breite der Zeile, nicht die des Fensters. */
+  /* Whether the note fits is decided here by the width of the row, not that of the window. */
   .entry-note {
     display: block;
   }
@@ -873,14 +873,14 @@
     padding-top: 3px;
   }
 
-  /* Projektfarbe als kleines Quadrat. */
+  /* Project color as a small square. */
   .dot {
     border-radius: 0;
   }
 
   /* ---------------------------------------------------------- Buttons */
 
-  /* Weißer Rahmen auf Schwarz; beim Drücken füllt sich der Button und gibt etwas nach. */
+  /* White border on black; when pressed, the button fills and gives way a little. */
   .btn {
     padding: 7px 18px;
     border: 2px solid #fff;
@@ -928,7 +928,7 @@
     font-size: 0.86rem;
   }
 
-  /* Aktionen der Seite: Symbol im Kreis, darunter klein die Beschriftung. */
+  /* Page actions: icon in a circle, with a small label underneath. */
   .page-actions {
     flex: none;
     gap: 6px 22px;
@@ -988,7 +988,7 @@
     }
   }
 
-  /* Runde Symbol-Buttons; der Ring zeigt sich in Listen erst unter dem Zeiger. */
+  /* Round icon buttons; in lists the ring only shows under the pointer. */
   .icon-btn {
     --mx-ring: transparent;
 
@@ -1047,7 +1047,7 @@
     opacity: 0.6;
   }
 
-  /* ---------------------------------------------------------- Badges & Hinweise */
+  /* ---------------------------------------------------------- Badges & notices */
 
   .badge {
     padding: 2px 9px 3px;
@@ -1122,7 +1122,7 @@
     text-transform: lowercase;
   }
 
-  /* Zweizeilige Einträge: Titel groß und dünn, darunter klein die Einzelheiten. */
+  /* Two-line entries: title large and thin, details small underneath. */
   .plain-list li {
     gap: 14px;
     padding: 8px 0;
@@ -1138,9 +1138,9 @@
     }
   }
 
-  /* ---------------------------------------------------------- Formulare */
+  /* ---------------------------------------------------------- Forms */
 
-  /* Helle Felder auf Schwarz; mit dem Zeiger darin weiß mit Rahmen in der Akzentfarbe. */
+  /* Light fields on black; when focused, white with a border in the accent color. */
   input[type='text'],
   input[type='date'],
   input[type='time'],
@@ -1180,7 +1180,7 @@
     font-size: 0.82rem;
   }
 
-  /* Schalter statt Kästchen: Rahmen, Füllung in der Akzentfarbe, Griff am Ende. */
+  /* Switches instead of checkboxes: border, fill in the accent color, knob at the end. */
   .check {
     gap: 12px;
 
@@ -1231,7 +1231,7 @@
     color: var(--mx-dim);
   }
 
-  /* Auswahlliste: nur Schrift. Die gewählte Zeile steht in der Akzentfarbe, davor ein Quadrat. */
+  /* Option list: text only. The selected row is in the accent color, preceded by a square. */
   .choice-list {
     gap: 4px;
   }
@@ -1282,7 +1282,7 @@
       outline-offset: 2px;
     }
 
-    /* Das Auswahlfeld bleibt bedienbar, ist aber nicht zu sehen. */
+    /* The input stays operable but is not visible. */
     input {
       position: absolute;
       width: 1px;
@@ -1323,7 +1323,7 @@
     }
   }
 
-  /* Farbwahl als Reihe kleiner Kacheln. */
+  /* Color picker as a row of small tiles. */
   .swatches {
     gap: 8px;
     padding: 5px;
@@ -1376,7 +1376,7 @@
 
   /* ---------------------------------------------------------- Dialog */
 
-  /* Ein Blatt über die ganze Fensterbreite, das an der oberen Kante hängt. */
+  /* A sheet across the full window width, hanging from the top edge. */
   .backdrop {
     z-index: 60;
     place-items: start stretch;
@@ -1397,7 +1397,7 @@
     transform-origin: 50% 0;
     animation: mx-swivel-in 0.36s var(--mx-ease) backwards;
 
-    /* Der Inhalt steht in einer Flucht mit dem Inhalt der Seite. */
+    /* The content lines up with the content of the page. */
     > * {
       max-width: 660px;
     }
@@ -1422,7 +1422,7 @@
     padding: 22px 0 4px;
   }
 
-  /* Buttons links, gleich breit; die Zusatzangabe steht rechts. */
+  /* Buttons on the left, equal width; the extra information sits on the right. */
   .modal-foot {
     justify-content: flex-start;
     gap: 12px;
@@ -1443,7 +1443,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Tabellen */
+  /* ---------------------------------------------------------- Tables */
 
   .table-wrap {
     margin: 0 -12px 12px;
@@ -1483,7 +1483,7 @@
     color: var(--mx-dim);
   }
 
-  /* Aufklappbarer Bereich: Überschrift mit Plus bzw. Minus im Kreis. */
+  /* Collapsible section: heading with a plus or minus in a circle. */
   .rules {
     summary {
       display: flex;
@@ -1535,7 +1535,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Berichte */
+  /* ---------------------------------------------------------- Reports */
 
   .report-preview {
     height: calc(100vh - 300px);
@@ -1543,7 +1543,7 @@
 
   /* ---------------------------------------------------------- Intro */
 
-  /* Der Name fährt groß herein, dahinter langsamer die Bereiche; dann dreht sich das Bild weg. */
+  /* The name slides in large, the sections follow more slowly behind it; then the picture swings away. */
   .mx-intro {
     position: fixed;
     inset: 0;
@@ -1591,14 +1591,14 @@
     }
   }
 
-  /* ---------------------------------------------------------- Mittlere Fenster */
+  /* ---------------------------------------------------------- Medium windows */
 
   @media (max-width: 1399px) {
     .columns {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Drei Felder nebeneinander wären hier so schmal, dass ihre Beschriftungen umbrechen. */
+    /* Three fields side by side would be so narrow here that their labels wrap. */
     .form-grid.three {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1615,7 +1615,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Niedrige Fenster */
+  /* ---------------------------------------------------------- Short windows */
 
   @media (max-height: 780px) and (min-width: 961px) {
     .mx-side {
@@ -1646,7 +1646,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Schmale Fenster */
+  /* ---------------------------------------------------------- Narrow windows */
 
   @media (max-width: 960px) {
     --mx-gutter: 18px;
@@ -1656,7 +1656,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Das Menü wandert als waagrechte Leiste nach oben; sie läuft rechts aus dem Fenster. */
+    /* The menu moves to the top as a horizontal bar; it runs out of the window on the right. */
     .mx-side {
       position: static;
       flex-direction: row;
@@ -1723,7 +1723,7 @@
     }
   }
 
-  /* ---------------------------------------------------------- Weniger Bewegung */
+  /* ---------------------------------------------------------- Reduced motion */
 
   @media (prefers-reduced-motion: reduce) {
     *:not(.mx-clock-hour, .mx-clock-minute),

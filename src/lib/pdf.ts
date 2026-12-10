@@ -25,8 +25,8 @@ import {
 } from './format';
 import { computeVacationAccount, vacationYearLabel, workdaysPerWeek } from './vacation';
 
-// Die PDF-Standardschrift (Helvetica, WinAnsi) kennt Umlaute, ß, § und ±, aber z. B. keinen
-// Gedankenstrich. Texte in dieser Datei verwenden deshalb nur den einfachen Bindestrich.
+// The standard PDF font (Helvetica, WinAnsi) supports umlauts, ß, § and ±, but for example no
+// en dash. Text in this file therefore uses only the plain hyphen.
 
 type RGB = [number, number, number];
 const MARGIN = 14;
@@ -87,7 +87,7 @@ function header(doc: jsPDF, ctx: Ctx, title: string, subtitle: string): number {
   return y + 5;
 }
 
-/** Zwischenüberschrift; beginnt eine neue Seite, wenn darunter kein Platz mehr für Inhalt ist. */
+/** Subheading; starts a new page if there is no room left for content below it. */
 function section(doc: jsPDF, text: string, y: number, need = 30): number {
   if (y + need > PAGE_H - 18) {
     doc.addPage();
@@ -129,7 +129,7 @@ function footer(doc: jsPDF) {
 }
 
 function table(doc: jsPDF, startY: number, head: string[], body: RowInput[], columnStyles: Record<number, object> = {}, foot?: RowInput[]) {
-  // Kopf- und Fußzeilen übernehmen die Ausrichtung ihrer Spalte (autoTable macht das nur im Rumpf).
+  // Header and footer rows take on the alignment of their column (autoTable only does that in the body).
   const aligned = (row: RowInput): RowInput => {
     if (!Array.isArray(row)) return row;
     return row.map((value, i) => {
@@ -184,7 +184,7 @@ function signatures(doc: jsPDF, y: number) {
   doc.text('Datum, Unterschrift Arbeitgeber:in', PAGE_W - MARGIN - half, lineY + 4);
 }
 
-/** Arbeitszeitnachweis: jede Buchung und jede Abwesenheit, Soll/Ist, Projektsummen. */
+/** Timesheet: every entry and every absence, target/actual, project totals. */
 export function buildTimesheet(ctx: Ctx, from: ISODate, to: ISODate): Report {
   const { projects, settings } = ctx.data;
   const doc = newDoc();
@@ -301,7 +301,7 @@ export function buildTimesheet(ctx: Ctx, from: ISODate, to: ISODate): Report {
   return { doc, filename: `TimeLord_Arbeitszeitnachweis_${from}_${to}.pdf` };
 }
 
-/** Projektbericht: Buchungen je Projekt mit Zwischensummen. */
+/** Project report: entries per project with subtotals. */
 export function buildProjectReport(ctx: Ctx, from: ISODate, to: ISODate, projectId: string | 'all'): Report {
   const { projects, entries } = ctx.data;
   const doc = newDoc();
@@ -375,7 +375,7 @@ export function buildProjectReport(ctx: Ctx, from: ISODate, to: ISODate, project
   return { doc, filename: `TimeLord_Projektbericht${suffix}_${from}_${to}.pdf` };
 }
 
-/** Urlaubskonto zum Stichtag mit allen Urlaubseinträgen. */
+/** Vacation account as of the reference date with all vacation entries. */
 export function buildVacationReport(ctx: Ctx, asOf: ISODate): Report {
   const { settings, absences } = ctx.data;
   const doc = newDoc();
@@ -459,7 +459,7 @@ export function buildVacationReport(ctx: Ctx, asOf: ISODate): Report {
   return { doc, filename: `TimeLord_Urlaubskonto_${asOf}.pdf` };
 }
 
-/** Abwesenheiten (Krankenstand, Urlaub, sonstige) im Zeitraum. */
+/** Absences (sick leave, vacation, other) within the period. */
 export function buildAbsenceReport(ctx: Ctx, from: ISODate, to: ISODate): Report {
   const { absences } = ctx.data;
   const doc = newDoc();
@@ -472,7 +472,7 @@ export function buildAbsenceReport(ctx: Ctx, from: ISODate, to: ISODate): Report
 
   const totals = new Map<string, { count: number; calendar: number; workdays: number; min: number }>();
   const rows: RowInput[] = inRange.map((a) => {
-    // Auswertung nur für den Teil der Abwesenheit, der im Zeitraum liegt.
+    // Evaluate only the part of the absence that falls within the period.
     const part = clip(a);
     const stats = absenceStats(ctx, part);
     const t = totals.get(a.type) ?? { count: 0, calendar: 0, workdays: 0, min: 0 };

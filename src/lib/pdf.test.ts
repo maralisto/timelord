@@ -57,7 +57,7 @@ describe('PDF-Berichte', () => {
       expect(new TextDecoder('latin1').decode(data.slice(0, 5))).toBe('%PDF-');
       expect(data.length).toBeGreaterThan(3000);
       expect(report.filename).toMatch(/^TimeLord_.+\.pdf$/);
-      // Für die Sichtprüfung: TIMELORD_PDF_OUT=/pfad npx vitest run
+      // For visual inspection: TIMELORD_PDF_OUT=/path npx vitest run
       const out = process.env.TIMELORD_PDF_OUT;
       if (out) {
         mkdirSync(out, { recursive: true });

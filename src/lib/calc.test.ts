@@ -4,7 +4,7 @@ import { absence, entry, makeData } from './testdata';
 
 describe('Tagesbewertung', () => {
   it('schreibt einen Feiertag am Arbeitstag voll gut', () => {
-    const day = getDay(makeCtx(makeData()), '2025-05-01'); // Staatsfeiertag, Donnerstag
+    const day = getDay(makeCtx(makeData()), '2025-05-01'); // Staatsfeiertag (public holiday), Thursday
     expect(day.plannedMin).toBe(480);
     expect(day.holiday?.name).toBe('Staatsfeiertag');
     expect(day.holidayCreditMin).toBe(480);
@@ -12,7 +12,7 @@ describe('Tagesbewertung', () => {
   });
 
   it('hat an Nicht-Arbeitstagen kein Soll', () => {
-    const day = getDay(makeCtx(makeData()), '2026-11-11'); // Mittwoch
+    const day = getDay(makeCtx(makeData()), '2026-11-11'); // Wednesday
     expect(day.plannedMin).toBe(0);
     expect(day.sollMin).toBe(0);
   });
@@ -39,7 +39,7 @@ describe('Tagesbewertung', () => {
   it('schreibt Urlaub gut und zählt ganze bzw. halbe Urlaubstage', () => {
     const full = makeCtx(makeData({}, { absences: [absence('urlaub', '2026-11-09', '2026-11-15')] }));
     const week = summarize(getDays(full, '2026-11-09', '2026-11-15'));
-    expect(week.vacationDays).toBe(2); // nur Do + Fr
+    expect(week.vacationDays).toBe(2); // Thu + Fri only
     expect(week.vacationMin).toBe(960);
     expect(week.saldoMin).toBe(0);
 
@@ -51,7 +51,7 @@ describe('Tagesbewertung', () => {
 
   it('verbraucht an Feiertagen keinen Urlaub', () => {
     const ctx = makeCtx(makeData({}, { absences: [absence('urlaub', '2026-05-14', '2026-05-15')] }));
-    expect(getDay(ctx, '2026-05-14').vacationDays).toBe(0); // Christi Himmelfahrt
+    expect(getDay(ctx, '2026-05-14').vacationDays).toBe(0); // Ascension Day
     expect(getDay(ctx, '2026-05-15').vacationDays).toBe(1);
   });
 
@@ -78,10 +78,10 @@ describe('Tagesbewertung', () => {
 
 describe('24.12. und 31.12. (IT-KV § 4 I Abs 3)', () => {
   it('beendet die Normalarbeitszeit um 12:00 und schreibt den Rest gut', () => {
-    const day = getDay(makeCtx(makeData()), '2026-12-24'); // Donnerstag
+    const day = getDay(makeCtx(makeData()), '2026-12-24'); // Thursday
     expect(day.shortDay).toBe(true);
     expect(day.sollMin).toBe(480);
-    expect(day.kvCreditMin).toBe(240); // 08:00–12:00 zu arbeiten, 4 h gutgeschrieben
+    expect(day.kvCreditMin).toBe(240); // 08:00–12:00 to be worked, 4 h credited
 
     const lateStart = getDay(makeCtx(makeData({ regularStart: '09:00' })), '2026-12-31');
     expect(lateStart.kvCreditMin).toBe(300);
@@ -110,10 +110,10 @@ describe('24.12. und 31.12. (IT-KV § 4 I Abs 3)', () => {
 });
 
 describe('Krankheit im Urlaub (§ 5 UrlG)', () => {
-  const vacation = absence('urlaub', '2026-07-02', '2026-07-17'); // 3 Wochen = 6 Arbeitstage
+  const vacation = absence('urlaub', '2026-07-02', '2026-07-17'); // 3 weeks = 6 working days
 
   it('unterbricht den Urlaub bei mehr als drei Kalendertagen', () => {
-    const sick = absence('krank', '2026-07-08', '2026-07-12'); // 5 Kalendertage, trifft Do + Fr
+    const sick = absence('krank', '2026-07-08', '2026-07-12'); // 5 calendar days, covers Thu + Fri
     const ctx = makeCtx(makeData({}, { absences: [vacation, sick] }));
     expect(getDay(ctx, '2026-07-09').absence?.type).toBe('krank');
     expect(getDay(ctx, '2026-07-09').vacationDays).toBe(0);
@@ -134,8 +134,8 @@ describe('Zeitsaldo', () => {
 
   it('summiert ab Erfassungsbeginn inklusive Übertrag', () => {
     const ctx = makeCtx(makeData({ trackingStart: '2026-11-01', openingBalanceMin: 120 }, { entries }));
-    expect(balanceAt(ctx, '2026-11-08')).toBe(180); // +1 h am Freitag, +2 h Übertrag
-    expect(balanceAt(ctx, '2026-11-12')).toBe(180 - 480); // Donnerstag ohne Buchung
+    expect(balanceAt(ctx, '2026-11-08')).toBe(180); // +1 h on Friday, +2 h opening balance
+    expect(balanceAt(ctx, '2026-11-12')).toBe(180 - 480); // Thursday without an entry
   });
 
   it('ignoriert das Soll vor Erfassungsbeginn', () => {

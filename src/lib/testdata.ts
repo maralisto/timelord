@@ -1,7 +1,7 @@
 import type { Absence, AbsenceType, AppData, ISODate, Settings, TimeEntry } from '../types';
 import { defaultSettings } from './defaults';
 
-// Hilfen für die Tests: Standardfall Eintritt 1.5.2025, Do + Fr je 8 Stunden.
+// Test helpers: standard case with entry date 1 May 2025, Thu + Fri at 8 hours each.
 
 let counter = 0;
 const nextId = () => `t${++counter}`;

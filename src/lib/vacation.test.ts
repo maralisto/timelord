@@ -45,7 +45,7 @@ describe('Urlaubskonto bei Eintritt 1.5.2025, Do + Fr', () => {
   });
 
   it('aliquotiert in den ersten sechs Monaten', () => {
-    const july = account('2025-07-31'); // 92 von 365 Tagen
+    const july = account('2025-07-31'); // 92 of 365 days
     expect(july.years[0].aliquot).toBe(true);
     expect(july.remaining).toBeCloseTo((10 * 92) / 365, 6);
     expect(account('2025-10-31').years[0].aliquot).toBe(true);
@@ -64,7 +64,7 @@ describe('Urlaubskonto bei Eintritt 1.5.2025, Do + Fr', () => {
   it('behandelt die Weihnachtswoche je nach 24.12./31.12.-Regel', () => {
     const xmas = () => absence('urlaub', '2026-12-24', '2027-01-01');
     const kv = xmas();
-    expect(account('2027-01-31', {}, [kv]).perAbsence[kv.id]).toBe(2); // 24.12. + 31.12.
+    expect(account('2027-01-31', {}, [kv]).perAbsence[kv.id]).toBe(2); // 24 Dec + 31 Dec
     const half = xmas();
     expect(account('2027-01-31', { shortDayVacationHalf: true }, [half]).perAbsence[half.id]).toBe(1);
     const free = xmas();
@@ -99,7 +99,7 @@ describe('Urlaubskonto bei Eintritt 1.5.2025, Do + Fr', () => {
   });
 
   it('bucht Urlaub nach der Verjährung nicht mehr auf das alte Jahr', () => {
-    const late = absence('urlaub', '2028-05-04'); // Donnerstag nach Verjährung des ersten Jahres
+    const late = absence('urlaub', '2028-05-04'); // Thursday after the first year's entitlement has expired
     const acc = account('2028-06-01', {}, [late]);
     expect(acc.years[0].usedDays).toBe(0);
     expect(acc.years[0].expiredDays).toBe(10);
@@ -113,7 +113,7 @@ describe('Urlaubskonto bei Eintritt 1.5.2025, Do + Fr', () => {
   });
 
   it('ordnet geplanten Urlaub im nächsten Urlaubsjahr zuerst dem Altbestand zu', () => {
-    const next = absence('urlaub', '2027-06-03', '2027-06-04'); // Urlaubsjahr 3 beginnt am 1.5.2027
+    const next = absence('urlaub', '2027-06-03', '2027-06-04'); // Vacation year 3 starts on 1 May 2027
     const acc = account('2026-11-13', {}, [next]);
     expect(acc.years).toHaveLength(3);
     expect(acc.years[0].plannedDays).toBe(2);

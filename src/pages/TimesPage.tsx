@@ -25,7 +25,7 @@ export function TimesPage() {
   const asOf = balanceDate(ctx, today);
 
   const days = useMemo(() => getDays(ctx, first, last), [ctx, first, last]);
-  // Im laufenden Monat nur bis zum Stichtag summieren, damit künftige Soll-Tage kein Minus erzeugen.
+  // In the current month, sum only up to the reference date so that future target days create no deficit.
   const sum = useMemo(
     () => summarize(isCurrent ? days.filter((d) => d.date <= asOf) : days),
     [days, isCurrent, asOf],

@@ -7,7 +7,7 @@ import { useStore } from '../store';
 import { Ransom, Star } from './Ransom';
 import './royal.css';
 
-/** Neigung, Einzug und Schriftgröße je Menüpunkt – bewusst unregelmäßig. */
+/** Tilt, indent and font size per menu item, deliberately irregular. */
 const TILT = [
   { rot: -6, dx: 4, size: 2.4 },
   { rot: -3, dx: 28, size: 1.9 },
@@ -18,10 +18,10 @@ const TILT = [
   { rot: -6, dx: 14, size: 1.8 },
 ];
 
-/** Dauer des Intros und Zeitpunkt, ab dem es den Blick auf die App freigibt. */
+/** Duration of the intro and the point at which it reveals the app. */
 const INTRO_MS = 1650;
 const INTRO_REVEAL_MS = 1150;
-/** So lange braucht der Wischer, bis er die alte Seite ganz verdeckt. */
+/** How long the wipe takes to cover the old page completely. */
 const WIPE_COVER_MS = 190;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
@@ -32,10 +32,10 @@ export function RoyalShell() {
   const route = useRoute();
 
   const [intro, setIntro] = useState(() => shouldPlayIntro('royal'));
-  /** Die gerade sichtbare Seite; folgt `route` erst, wenn der Wischer die alte verdeckt. */
+  /** The page currently visible; follows `route` only once the wipe covers the old one. */
   const [shown, setShown] = useState(route);
   const [wipe, setWipe] = useState(0);
-  /** Verzögerung, mit der die Seitenelemente einfliegen (nach Intro bzw. Wischer). */
+  /** Delay with which the page elements fly in (after the intro or the wipe). */
   const [enter, setEnter] = useState(intro ? INTRO_REVEAL_MS : 60);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function RoyalShell() {
     return () => clearTimeout(timer);
   }, [route, shown]);
 
-  // Die Markierung gleitet zum gewählten Menüpunkt; dessen Lage wird ausgemessen.
+  // The highlight glides to the selected menu item; its position is measured.
   const navRef = useRef<HTMLElement>(null);
   const [cursor, setCursor] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   useLayoutEffect(() => {
@@ -196,13 +196,13 @@ export function RoyalShell() {
   );
 }
 
-/** Stern mit Zeigern, die die echte Uhrzeit zeigen; der Sekundenzeiger tickt. */
+/** Star with hands that show the actual time; the second hand ticks. */
 function Clock() {
   const [start] = useState(() => {
     const now = new Date();
     return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   });
-  // Negative Verzögerung = die Animation ist beim Start schon so weit wie die Uhrzeit.
+  // Negative delay = at start, the animation is already as far along as the time of day.
   return (
     <svg className="rx-clock" viewBox="0 0 100 100" aria-hidden="true">
       <path className="rx-clock-face" d="M50 0 63 32 98 36 71 56 80 93 50 72 19 90 30 57 2 33 38 33Z" />

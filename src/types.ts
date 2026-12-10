@@ -1,4 +1,4 @@
-/** Kalenderdatum als 'YYYY-MM-DD' (ohne Zeitzone). */
+/** Calendar date as 'YYYY-MM-DD' (no time zone). */
 export type ISODate = string;
 
 export type AbsenceType = 'urlaub' | 'krank' | 'pflege' | 'dienstverhinderung' | 'zeitausgleich';
@@ -28,41 +28,41 @@ export interface Absence {
   type: AbsenceType;
   from: ISODate;
   to: ISODate;
-  /** Nur bei Urlaub und nur für eintägige Einträge. */
+  /** Only for vacation and only for single-day entries. */
   halfDay: boolean;
   note: string;
 }
 
 /**
- * Behandlung von 24.12. und 31.12.:
- * - 'kv-noon': Normalarbeitszeit endet um 12:00 (IT-KV § 4 I Abs 3)
- * - 'free':    ganztägig bezahlt frei (betriebliche Besserstellung)
- * - 'normal':  normale Arbeitstage
+ * Handling of 24 Dec and 31 Dec:
+ * - 'kv-noon': normal working time ends at 12:00 (IT-KV § 4 I para. 3)
+ * - 'free':    paid day off all day (more favorable company arrangement)
+ * - 'normal':  regular working days
  */
 export type Dec2431Mode = 'kv-noon' | 'free' | 'normal';
 
 export interface Settings {
   employeeName: string;
   employer: string;
-  /** Eintrittsdatum = Beginn des Arbeits- und Urlaubsjahres. */
+  /** Entry date = start of the year of service and of the vacation year. */
   entryDate: ISODate;
-  /** Soll-Minuten je Wochentag, Index 0 = Montag … 6 = Sonntag. */
+  /** Target minutes per weekday, index 0 = Monday … 6 = Sunday. */
   weeklyMinutes: number[];
-  /** Üblicher Arbeitsbeginn 'HH:MM'. */
+  /** Usual start of work 'HH:MM'. */
   regularStart: string;
   defaultBreakMin: number;
-  /** Ab diesem Tag zählen Soll und Zeitsaldo. */
+  /** Target and time balance count from this day on. */
   trackingStart: ISODate;
-  /** Übertrag des Zeitsaldos zum Erfassungsbeginn, in Minuten. */
+  /** Time balance carried over at the tracking start, in minutes. */
   openingBalanceMin: number;
-  /** Anrechenbare Vordienst-/Ausbildungszeiten in Jahren (§ 3 UrlG, IT-KV § 11). */
+  /** Creditable prior service/training periods in years (§ 3 UrlG, IT-KV § 11). */
   creditedServiceYears: number;
-  /** Zusatzurlaub für begünstigte Behinderte: +3 Werktage (IT-KV § 12). */
+  /** Additional vacation for registered disabled employees: +3 Werktage (IT-KV § 12). */
   disabilityExtraLeave: boolean;
-  /** Vor Erfassungsbeginn verbrauchte, nicht einzeln eingetragene Urlaubstage. */
+  /** Vacation days used before the tracking start that are not entered individually. */
   vacationUsedBeforeTracking: number;
   dec2431: Dec2431Mode;
-  /** Urlaub am 24.12./31.12. zählt nur als halber Urlaubstag (betriebliche Regelung). */
+  /** Vacation on 24 Dec / 31 Dec counts as only half a vacation day (company arrangement). */
   shortDayVacationHalf: boolean;
 }
 

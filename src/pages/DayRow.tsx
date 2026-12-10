@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import type { ISODate, TimeEntry } from '../types';
 import { Badge, ProjectDot } from '../ui';
 
-/** Ein Tag mit Feiertag/Abwesenheit, Buchungen, Warnungen und Ist/Soll. */
+/** One day with public holiday/absence, entries, warnings and actual/target. */
 export function DayRow({
   day,
   onAdd,
@@ -119,7 +119,7 @@ export function DayRow({
   );
 }
 
-/** Tage der kompakten Ansicht: Arbeitstage laut Wochenplan und Tage mit Buchungen. */
+/** Days of the compact view: working days per the weekly schedule and days with entries. */
 export function isRelevantDay(day: DayInfo): boolean {
   return day.plannedMin > 0 || day.entries.length > 0;
 }

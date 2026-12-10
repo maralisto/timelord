@@ -6,9 +6,9 @@ import { createDataStore, type DataResponse } from './dataStore.ts';
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
 
 /**
- * Speichert die App-Daten als JSON-Datei auf der Platte (data/timelord.json),
- * damit sie nicht am Browser-Speicher hängen. Läuft im Dev- und im Preview-Server;
- * die Desktop-App (electron/main.ts) benutzt denselben Datenspeicher ohne HTTP.
+ * Stores the app data as a JSON file on disk (data/timelord.json) so that it does not depend
+ * on browser storage. Runs in the dev and the preview server; the desktop app
+ * (electron/main.ts) uses the same data store without HTTP.
  */
 export function dataApi(): Plugin {
   let dataDir = path.resolve('data');
@@ -25,7 +25,7 @@ export function dataApi(): Plugin {
   function handle(req: IncomingMessage, res: ServerResponse, next: () => void) {
     if ((req.url ?? '').split('?')[0] !== '/api/data') return next();
 
-    // Nur die App selbst darf lesen/schreiben, keine fremde Webseite im selben Browser.
+    // Only the app itself may read/write, not some other website in the same browser.
     const origin = req.headers.origin;
     if (origin) {
       let sameHost = false;

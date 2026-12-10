@@ -3,24 +3,24 @@ import path from 'node:path';
 
 const KEEP_BACKUPS = 30;
 
-/** Antwort auf eine Datenanfrage, unabhängig davon, ob sie über HTTP oder in der App ankommt. */
+/** Response to a data request, regardless of whether it arrives via HTTP or inside the app. */
 export interface DataResponse {
   status: number;
   body: unknown;
-  /** Stand der Datendatei; wird als `X-Data-Rev` mitgeschickt. */
+  /** Revision of the data file; sent along as `X-Data-Rev`. */
   rev?: string;
 }
 
 /**
- * Liest und schreibt die App-Daten als JSON-Datei (timelord.json) im Datenordner.
- * Der Ordner wird bei jedem Zugriff neu erfragt, weil er sich zur Laufzeit ändern kann.
+ * Reads and writes the app data as a JSON file (timelord.json) in the data folder.
+ * The folder is looked up on every access because it can change at runtime.
  */
 export function createDataStore(dataDir: () => string) {
   const dataFile = () => path.join(dataDir(), 'timelord.json');
-  /** Stand der Datendatei; damit fallen Schreibversuche aus einem veralteten Fenster auf. */
+  /** Revision of the data file; this exposes write attempts from a stale window. */
   const revision = () => (fs.existsSync(dataFile()) ? String(fs.statSync(dataFile()).mtimeMs) : '0');
 
-  /** Vor dem ersten Schreiben eines Tages den Vortagesstand sichern. */
+  /** Before the first write of a day, back up the previous day's state. */
   function backupOncePerDay() {
     if (!fs.existsSync(dataFile())) return;
     const now = new Date();
@@ -59,7 +59,7 @@ export function createDataStore(dataDir: () => string) {
   }
 
   return {
-    /** Liefert die gespeicherten Daten, oder `null`, solange es noch keine Datendatei gibt. */
+    /** Returns the stored data, or `null` as long as there is no data file yet. */
     read(): DataResponse {
       try {
         const rev = revision();
@@ -70,7 +70,7 @@ export function createDataStore(dataDir: () => string) {
       }
     },
 
-    /** Speichert `json`, sofern `rev` noch dem Stand der Datendatei entspricht. */
+    /** Saves `json`, provided `rev` still matches the revision of the data file. */
     save(json: string, rev: string | undefined): DataResponse {
       try {
         const parsed: unknown = JSON.parse(json);

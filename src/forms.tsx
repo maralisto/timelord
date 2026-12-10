@@ -8,7 +8,7 @@ import { useStore } from './store';
 import type { Absence, AbsenceType, ISODate, TimeEntry } from './types';
 import { Field, Modal } from './ui';
 
-// ---------------------------------------------------------------- Zeitbuchung
+// ---------------------------------------------------------------- Time entry
 
 interface EntryForm {
   date: ISODate;
@@ -19,7 +19,7 @@ interface EntryForm {
   note: string;
 }
 
-/** Vorschlag für eine neue Buchung: schließt an die letzte an und füllt den Tag auf das Soll auf. */
+/** Suggestion for a new entry: continues from the last one and fills the day up to the target. */
 function suggestEntry(ctx: Ctx, date: ISODate): EntryForm {
   const { settings, projects, entries } = ctx.data;
   const day = getDay(ctx, date);
@@ -179,9 +179,9 @@ export function EntryModal({ entry, date, onClose }: { entry?: TimeEntry; date?:
   );
 }
 
-// ---------------------------------------------------------------- Abwesenheit
+// ---------------------------------------------------------------- Absence
 
-/** Bezahlte Freizeit laut IT-KV § 10 Abs 2 (Stand 1.1.2026). */
+/** Paid time off under IT-KV § 10 para. 2 (as of 1 Jan 2026). */
 const KV_REASONS: { label: string; days: number }[] = [
   { label: 'Tod des Ehegatten / der Ehegattin bzw. eingetragenen Partners / Partnerin', days: 3 },
   { label: 'Tod des Lebensgefährten / der Lebensgefährtin (gemeinsamer Haushalt)', days: 3 },
@@ -234,7 +234,7 @@ export function AbsenceModal({
     }
   }
 
-  // Vorschau: Entwurf in eine Kopie der Daten einsetzen und normal durchrechnen.
+  // Preview: insert the draft into a copy of the data and run the normal calculation.
   const preview = useMemo(() => {
     if (!isValidISO(form.from) || !isValidISO(form.to) || form.to < form.from) return null;
     const draft: Absence = { id, type: form.type, from: form.from, to: form.to, halfDay, note: '' };

@@ -20,7 +20,7 @@ export const MONTHS = [
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Minuten als 'h:mm'. Bewusst nur Zeichen, die auch die PDF-Standardschrift kennt. */
+/** Minutes as 'h:mm'. Deliberately only characters the standard PDF font supports. */
 export function fmtHM(min: number): string {
   const rounded = Math.round(min);
   const abs = Math.abs(rounded);
@@ -33,12 +33,12 @@ export function fmtSigned(min: number): string {
   return `${rounded > 0 ? '+' : ''}${fmtHM(rounded)}`;
 }
 
-/** Minuten als Dezimalstunden, z. B. '7,50'. */
+/** Minutes as decimal hours, e.g. '7,50'. */
 export function fmtDec(min: number): string {
   return (min / 60).toFixed(2).replace('.', ',');
 }
 
-/** Tage mit höchstens zwei Nachkommastellen, z. B. '10', '9,5', '2,52'. */
+/** Days with at most two decimal places, e.g. '10', '9,5', '2,52'. */
 export function fmtDays(days: number): string {
   const rounded = Math.round(days * 100) / 100;
   return String(rounded).replace('.', ',');
@@ -70,7 +70,7 @@ export function monthLabel(y: number, m: number): string {
   return `${MONTHS[m - 1]} ${y}`;
 }
 
-/** Stunden-Eingabe ('8', '7,5', '7.5' oder '7:30') in Minuten; null bei ungültiger Eingabe. */
+/** Hours input ('8', '7,5', '7.5' or '7:30') to minutes; null for invalid input. */
 export function parseHours(input: string): number | null {
   const text = input.trim();
   if (text === '') return 0;

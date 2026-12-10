@@ -8,7 +8,7 @@ import { TimesPage } from './pages/TimesPage';
 import { VacationPage } from './pages/VacationPage';
 import { useStore, type SaveState } from './store';
 
-// Die PDF-Bibliothek ist groß und wird erst mit der Berichte-Seite geladen.
+// The PDF library is large and is only loaded together with the reports page.
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 
 export const ROUTES: { id: string; label: string; icon: ComponentType<{ size?: number }>; page: ComponentType }[] = [
@@ -32,7 +32,7 @@ export function useRoute(): string {
   return ROUTES.some((r) => r.id === route) ? route : 'uebersicht';
 }
 
-/** Pfeiltasten wandern durchs Menü wie mit einem Steuerkreuz (Royal- und Metro-Design). */
+/** Arrow keys move through the menu as with a D-pad (Royal and Metro designs). */
 export function onMenuKey(e: KeyboardEvent<HTMLElement>): void {
   const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
   if (step === 0) return;
@@ -50,7 +50,7 @@ export const SAVE_LABEL: Record<SaveState, string> = {
   conflict: 'Nicht gespeichert',
 };
 
-/** Hinweise, wenn die letzte Änderung nicht auf der Platte angekommen ist. */
+/** Notices shown when the last change did not make it to disk. */
 export function SaveNotices() {
   const { saveState, retrySave } = useStore();
   if (saveState === 'conflict') {

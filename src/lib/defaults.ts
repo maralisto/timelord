@@ -7,7 +7,7 @@ export function uid(): string {
   return crypto.randomUUID();
 }
 
-/** Voreinstellung: Eintritt 1.5.2025, Teilzeit Do + Fr je 8 Stunden, IT-KV. */
+/** Default: entry date 1 May 2025, part-time Thu + Fri at 8 hours each, IT-KV. */
 export function defaultSettings(today: ISODate): Settings {
   return {
     employeeName: '',
@@ -36,7 +36,7 @@ export function defaultData(today: ISODate): AppData {
   };
 }
 
-/** Geladene oder importierte Daten auf das aktuelle Format bringen; wirft bei unbrauchbarem Inhalt. */
+/** Brings loaded or imported data into the current format; throws on unusable content. */
 export function normalize(raw: unknown, today: ISODate): AppData {
   if (!raw || typeof raw !== 'object') throw new Error('Keine gültigen TimeLord-Daten.');
   const r = raw as Partial<AppData>;

@@ -4,12 +4,12 @@ import { todayISO } from './lib/dates';
 import { defaultData, normalize } from './lib/defaults';
 import type { AppData, ISODate } from './types';
 
-/** 'conflict': Ein anderes Fenster hat inzwischen neuere Daten gespeichert. */
+/** 'conflict': another window has saved newer data in the meantime. */
 export type SaveState = 'saved' | 'saving' | 'error' | 'conflict';
 
 interface Store {
   data: AppData;
-  /** Berechnungskontext zu den aktuellen Daten (mit Tages-Cache). */
+  /** Calculation context for the current data (with a per-day cache). */
   ctx: Ctx;
   today: ISODate;
   saveState: SaveState;
@@ -37,7 +37,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saving = useRef(false);
   const revision = useRef('0');
 
-  // Speichert immer den jeweils neuesten Stand; parallele Änderungen werden zusammengefasst.
+  // Always saves the latest state; concurrent changes are coalesced.
   const flush = useCallback(async () => {
     if (saving.current) return;
     saving.current = true;
@@ -87,7 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (cancelled) return;
         if (raw === null) {
-          // Erster Start: Voreinstellung gleich speichern, damit der Erfassungsbeginn feststeht.
+          // First start: save the defaults right away so that the tracking start is fixed.
           commit(defaultData(todayISO()));
         } else {
           const loaded = normalize(raw, todayISO());
@@ -103,7 +103,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [commit]);
 
-  // Datumswechsel über Mitternacht mitbekommen.
+  // Notice the date change at midnight.
   useEffect(() => {
     const timer = setInterval(() => setToday(todayISO()), 60_000);
     return () => clearInterval(timer);

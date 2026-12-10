@@ -1,6 +1,6 @@
 /**
- * Baut TimeLord.app nach release/. Mit --install wird die App zusätzlich nach /Applications kopiert.
- * Vorher müssen dist/ und dist-electron/ gebaut sein (das erledigen npm run app:build / app:install).
+ * Builds TimeLord.app into release/. With --install the app is also copied to /Applications.
+ * dist/ and dist-electron/ must be built beforehand (npm run app:build / app:install do that).
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,12 +9,12 @@ import { packager } from '@electron/packager';
 
 const root = path.resolve(import.meta.dirname, '..');
 const release = path.join(root, 'release');
-/** Zwischenstände (Symbol, App-Inhalt), die am Ende wieder verschwinden. */
+/** Intermediate files (icon, app contents) that are removed again at the end. */
 const tmp = path.join(release, 'tmp');
 const readJson = (file: string) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const pkg = readJson('package.json');
 
-// App-Symbol: electron/icon.svg in allen Größen, die macOS erwartet.
+// App icon: electron/icon.svg in every size macOS expects.
 const iconset = path.join(tmp, 'icon.iconset');
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(iconset, { recursive: true });
@@ -30,7 +30,7 @@ for (const size of [16, 32, 128, 256, 512]) {
 const icon = path.join(tmp, 'icon.icns');
 execFileSync('iconutil', ['-c', 'icns', iconset, '-o', icon]);
 
-// In die App kommt nur das Gebaute – weder Quelltext noch node_modules noch der Datenordner.
+// Only build output goes into the app: no source code, no node_modules, no data folder.
 const stage = path.join(tmp, 'stage');
 for (const dir of ['dist', 'dist-electron']) {
   fs.cpSync(path.join(root, dir), path.join(stage, dir), { recursive: true });
@@ -45,7 +45,7 @@ fs.writeFileSync(
       version: pkg.version,
       type: 'module',
       main: pkg.main,
-      // Die App benutzt den Datenordner dieses Projekts weiter (resolveDataDir in electron/main.ts).
+      // The app keeps using this project's data folder (resolveDataDir in electron/main.ts).
       ...(fs.existsSync(dataDir) ? { timelordDataDir: dataDir } : {}),
     },
     null,
@@ -69,7 +69,7 @@ const [outDir] = await packager({
 });
 const appPath = path.join(outDir, 'TimeLord.app');
 fs.rmSync(tmp, { recursive: true, force: true });
-// Lokale (Ad-hoc-)Signatur über das ganze Bündel; nach dem Umbenennen stimmt die mitgelieferte nicht mehr.
+// Ad-hoc signature over the whole bundle; the one Electron ships with is invalid after the rename.
 execFileSync('codesign', ['--force', '--deep', '--sign', '-', appPath], { stdio: 'ignore' });
 
 if (process.argv.includes('--install')) {

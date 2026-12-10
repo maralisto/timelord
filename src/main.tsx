@@ -1,4 +1,4 @@
-// Zuerst das klassische Stylesheet, damit Royal- und Metro-Design (über App geladen) darauf aufsetzen.
+// Classic stylesheet first so that the Royal and Metro designs (loaded via App) build on it.
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

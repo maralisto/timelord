@@ -6,7 +6,7 @@ export interface Holiday {
   name: string;
 }
 
-/** Ostersonntag nach der gregorianischen Osterformel (Meeus/Jones/Butcher). */
+/** Easter Sunday by the Gregorian Easter algorithm (Meeus/Jones/Butcher). */
 export function easterSunday(year: number): ISODate {
   const a = year % 19;
   const b = Math.floor(year / 100);
@@ -28,8 +28,8 @@ export function easterSunday(year: number): ISODate {
 const cache = new Map<number, Map<ISODate, Holiday>>();
 
 /**
- * Die 13 gesetzlichen Feiertage nach § 7 Abs 2 Arbeitsruhegesetz.
- * Der Karfreitag ist seit 2019 kein Feiertag mehr („persönlicher Feiertag“ = Urlaubstag).
+ * The 13 public holidays under § 7 para. 2 Arbeitsruhegesetz (Austrian Rest Periods Act).
+ * Good Friday has not been a public holiday since 2019 ("personal holiday" = a vacation day).
  */
 export function holidaysOfYear(year: number): Holiday[] {
   return [...yearMap(year).values()];
@@ -63,7 +63,7 @@ export function getHoliday(date: ISODate): Holiday | undefined {
   return yearMap(parts(date).y).get(date);
 }
 
-/** 24.12. und 31.12. – laut IT-KV § 4 I Abs 3 endet die Normalarbeitszeit um 12:00. */
+/** 24 Dec and 31 Dec: under IT-KV § 4 I para. 3, normal working time ends at 12:00. */
 export function isDec2431(date: ISODate): boolean {
   return date.endsWith('-12-24') || date.endsWith('-12-31');
 }

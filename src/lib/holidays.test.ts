@@ -51,8 +51,8 @@ describe('Österreichische Feiertage', () => {
 
 describe('Datumshilfen', () => {
   it('bestimmt Wochentag und Kalenderwoche', () => {
-    expect(weekdayIdx('2026-11-13')).toBe(4); // Freitag
-    expect(weekdayIdx('2025-05-01')).toBe(3); // Donnerstag
+    expect(weekdayIdx('2026-11-13')).toBe(4); // Friday
+    expect(weekdayIdx('2025-05-01')).toBe(3); // Thursday
     expect(isoWeek('2026-11-13')).toBe(46);
     expect(isoWeek('2026-01-01')).toBe(1);
     expect(isoWeek('2027-01-01')).toBe(53);
