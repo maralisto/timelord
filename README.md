@@ -7,6 +7,14 @@ English | [Deutsch](README.de.md)
 Time tracking, vacation and sick leave for an Austrian employment contract under the IT-KV, the collective agreement for the IT sector.
 Runs locally as a Mac app or in the browser; the data stays on your own machine. The user interface is in German.
 
+## Screenshots
+
+| Classic | Royal | Metro |
+| :---: | :---: | :---: |
+| ![TimeLord overview in the Classic design](docs/screenshots/classic.png) | ![TimeLord overview in the Royal design](docs/screenshots/royal.png) | ![TimeLord overview in the Metro design](docs/screenshots/metro.png) |
+
+The overview page in each of the three designs, with sample data.
+
 ## Getting started
 
 ### As an app (no terminal)

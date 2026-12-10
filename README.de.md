@@ -7,6 +7,14 @@
 Zeiterfassung, Urlaub und Krankenstand für ein österreichisches Dienstverhältnis nach IT-KV.
 Läuft lokal als Mac-App oder im Browser, die Daten bleiben auf dem eigenen Rechner.
 
+## Screenshots
+
+| Klassisch | Royal | Metro |
+| :---: | :---: | :---: |
+| ![TimeLord-Übersicht im klassischen Design](docs/screenshots/classic.png) | ![TimeLord-Übersicht im Royal-Design](docs/screenshots/royal.png) | ![TimeLord-Übersicht im Metro-Design](docs/screenshots/metro.png) |
+
+Die Übersicht in jedem der drei Designs, mit Beispieldaten.
+
 ## Starten
 
 ### Als App (ohne Terminal)
